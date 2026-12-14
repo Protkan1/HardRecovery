@@ -34,6 +34,50 @@ Shared rules for every Claude agent working on HardRecovery.
     repository deletion, history rewrites, visibility changes) without the
     approval of the human developers.
 
+## Accepted project decisions
+
+Recorded in [docs/adr](docs/adr/README.md). Agents must follow them; changing
+one needs a new ADR approved by the developers.
+
+- Recovery engine in Rust; GUI in Tauri; Windows first, Linux and macOS later.
+- Platform-independent core; OS access only through the platform layer.
+- Read-only `SourceReader`; all output only through `OutputSink`.
+- Output on a different physical disk; ambiguous disk mappings are refused.
+- The running system disk is refused in the MVP.
+- Disk image analysis runs as a normal user; least privilege everywhere.
+- Only allowlisted, query-type physical disk commands.
+- Result states: `Verified`, `RecoveredUnverified`, `Partial`, `Failed`.
+  Metadata alone is not a recovery; a checksum match alone is not verification.
+- BitLocker and file repair are outside the MVP.
+- Offline, no telemetry, no ads, no paid features, no hidden tracking.
+- License: PolyForm Noncommercial 1.0.0 (source-available). Support through
+  Buy Me a Coffee; no GitHub Sponsors. Never add a support link or account
+  details that the developers have not provided.
+
+## Language
+
+- Task result reports, review reports and explanations to the team are written
+  in **Turkish**.
+- Source code, code comments, technical documents, commit messages and pull
+  request descriptions are written in **English**.
+
+## Pull request management
+
+1. Each agent works on its own task branch.
+2. Each agent opens a pull request targeting `develop`.
+3. Claude B performs the primary technical review of pull requests.
+4. Claude B must not treat its own pull request as independently approved.
+5. Review reports are written in Turkish for ChatGPT's second review.
+6. When needed, the report includes the diff and test output, with sensitive
+   data removed.
+7. Developer approval is obtained before merging.
+8. The approval and the review result are recorded as a comment on the GitHub
+   pull request.
+9. Claude B merges only pull requests it has been explicitly authorised to
+   merge. An authorisation covers only the pull requests it names.
+10. After a merge, the `develop` branch and the CI results are verified.
+11. Failed, skipped or unverifiable checks are never reported as passed.
+
 ## Working rules for agents
 
 - Work on a feature branch created from `develop`; never commit directly to

@@ -72,8 +72,10 @@ scan-results/
 # ---- Build output and temp files ----
 build/
 dist/
-bin/
+# Root only: Rust uses src/bin/ for extra binaries.
+/bin/
 obj/
+node_modules/
 out/
 target/
 tmp/

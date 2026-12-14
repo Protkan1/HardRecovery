@@ -1,0 +1,43 @@
+# cargo-deny policy (ADR-0013). Used by .github/workflows/rust.yml.
+# Exceptions must name the crate and give a reason.
+
+[graph]
+all-features = true
+
+[advisories]
+# Fail on vulnerabilities and unsound crates; warn on unmaintained crates.
+unmaintained = "workspace"
+yanked = "deny"
+ignore = []
+
+[licenses]
+# Allowed without approval. MPL-2.0 and anything else need developer approval
+# and an explicit exception below. GPL, LGPL, AGPL and SSPL are not allowed.
+allow = [
+  "MIT",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Zlib",
+  "Unicode-3.0",
+  "Unlicense",
+  "CC0-1.0",
+]
+confidence-threshold = 0.9
+exceptions = []
+
+# Workspace crates are licensed under the project license.
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []
