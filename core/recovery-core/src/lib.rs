@@ -4,11 +4,15 @@
 //! [`SourceReader`], which can read bytes but offers no way to write them.
 
 mod error;
+mod outcome;
 mod range;
 mod source;
-mod status;
 
 pub use error::SourceError;
+pub use outcome::{
+    CheckFailure, CheckResult, EvidenceError, FileSize, MissingCause, MissingRange, MissingRanges,
+    OutcomeReason, RecoveryEvidence, RecoveryOutcome, RecoveryStatus,
+};
 pub use range::SourceRange;
-pub use source::{MemorySource, SourceReader};
-pub use status::{CheckResult, RecoveryEvidence, RecoveryStatus};
+pub use source::contract;
+pub use source::{MemorySource, SourceBackend, SourceReader};

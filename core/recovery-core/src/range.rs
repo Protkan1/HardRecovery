@@ -2,9 +2,10 @@ use crate::SourceError;
 
 /// A byte range that has been checked against the size of a source.
 ///
-/// The only way to create one is [`SourceRange::new`], so holding a value
-/// proves that the range does not overflow and lies inside a source of the
-/// size it was checked against.
+/// Only the core can create one, and it does so in
+/// [`SourceReader::read_exact_at`](crate::SourceReader::read_exact_at). A
+/// [`SourceBackend`](crate::SourceBackend) that receives a range can therefore
+/// rely on it not overflowing and lying inside the source.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct SourceRange {
     offset: u64,
@@ -19,11 +20,10 @@ impl SourceRange {
     /// An empty range is valid at any offset up to and including
     /// `source_size`.
     ///
-    /// # Errors
-    ///
-    /// [`SourceError::RangeOverflow`] if the end does not fit in 64 bits, and
-    /// [`SourceError::OutOfBounds`] if the end is past the end of the source.
-    pub fn new(offset: u64, length: u64, source_size: u64) -> Result<Self, SourceError> {
+    /// Fails with [`SourceError::RangeOverflow`] if the end does not fit in 64
+    /// bits, and with [`SourceError::OutOfBounds`] if the end is past the end
+    /// of the source.
+    pub(crate) fn new(offset: u64, length: u64, source_size: u64) -> Result<Self, SourceError> {
         let end = offset
             .checked_add(length)
             .ok_or(SourceError::RangeOverflow { offset, length })?;

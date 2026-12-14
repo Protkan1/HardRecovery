@@ -1,8 +1,10 @@
 //! Behaviour of `SourceReader` through the public API, on synthetic data only.
 
 use std::io::ErrorKind;
+use std::sync::atomic::{AtomicU8, Ordering};
 
-use hardrecovery_core::{MemorySource, SourceError, SourceRange, SourceReader};
+use hardrecovery_core::contract::{self, ContractViolation};
+use hardrecovery_core::{MemorySource, SourceBackend, SourceError, SourceRange, SourceReader};
 
 /// Marks buffer bytes that a read has not touched.
 const UNTOUCHED: u8 = 0xEE;
@@ -178,27 +180,27 @@ fn debug_output_does_not_expose_source_contents() {
     assert_eq!(format!("{source:?}"), "MemorySource { size: 9, .. }");
 }
 
-/// Simulates a source with one unreadable byte.
+/// Simulates a source with one unreadable byte. Like a real device, it may have
+/// filled part of the buffer before the error.
 struct BadByteSource {
     inner: MemorySource,
     bad_offset: u64,
 }
 
-impl SourceReader for BadByteSource {
-    fn size(&self) -> u64 {
-        self.inner.size()
+impl SourceBackend for BadByteSource {
+    fn total_size(&self) -> u64 {
+        self.inner.total_size()
     }
 
-    fn read_exact_at(&self, offset: u64, buffer: &mut [u8]) -> Result<(), SourceError> {
-        let range = SourceRange::new(offset, buffer.len() as u64, self.size())?;
+    fn read_range(&self, range: SourceRange, buffer: &mut [u8]) -> Result<(), ErrorKind> {
+        self.inner.read_range(range, buffer)?;
         if (range.offset()..range.end()).contains(&self.bad_offset) {
-            return Err(SourceError::ReadFailed {
-                offset: range.offset(),
-                length: range.length(),
-                kind: ErrorKind::Other,
-            });
+            if let Some(last) = buffer.last_mut() {
+                *last = UNTOUCHED;
+            }
+            return Err(ErrorKind::Other);
         }
-        self.inner.read_exact_at(offset, buffer)
+        Ok(())
     }
 }
 
@@ -220,4 +222,100 @@ fn unreadable_data_is_reported_and_the_rest_stays_readable() {
     );
     assert_eq!(read(&source, 0, 4), Ok(vec![0, 1, 2, 3]));
     assert_eq!(read(&source, 5, 3), Ok(vec![5, 6, 7]));
+}
+
+/// The error is the only signal: the buffer can look like a good read.
+#[test]
+fn buffer_is_not_valid_data_after_a_failed_read() {
+    let source = BadByteSource {
+        inner: MemorySource::new(pattern(8)),
+        bad_offset: 4,
+    };
+    let mut buffer = [0; 4];
+    assert!(source.read_exact_at(2, &mut buffer).is_err());
+    assert_eq!(buffer, [2, 3, 4, UNTOUCHED]);
+}
+
+#[test]
+fn memory_source_fulfils_the_contract() {
+    for length in [0, 1, 2, 3, 200] {
+        let data = pattern(length);
+        assert_eq!(
+            contract::verify(&MemorySource::new(data.clone()), &data),
+            Ok(())
+        );
+    }
+}
+
+/// A backend that does no checks of its own and breaks the contract in a
+/// chosen way.
+struct FaultySource {
+    size: u64,
+    fault: Fault,
+    reads: AtomicU8,
+}
+
+#[derive(Clone, Copy)]
+enum Fault {
+    FillsWithZeros,
+    ChangesOnRead,
+    AlwaysFails,
+}
+
+impl FaultySource {
+    fn new(size: u64, fault: Fault) -> Self {
+        Self {
+            size,
+            fault,
+            reads: AtomicU8::new(0),
+        }
+    }
+}
+
+impl SourceBackend for FaultySource {
+    fn total_size(&self) -> u64 {
+        self.size
+    }
+
+    fn read_range(&self, _: SourceRange, buffer: &mut [u8]) -> Result<(), ErrorKind> {
+        match self.fault {
+            Fault::FillsWithZeros => buffer.fill(0),
+            Fault::ChangesOnRead => buffer.fill(self.reads.fetch_add(1, Ordering::Relaxed)),
+            Fault::AlwaysFails => return Err(ErrorKind::Other),
+        }
+        Ok(())
+    }
+}
+
+#[test]
+fn contract_detects_faulty_sources() {
+    let verify =
+        |size, fault, expected: &[u8]| contract::verify(&FaultySource::new(size, fault), expected);
+    assert_eq!(
+        verify(3, Fault::FillsWithZeros, &[0; 4]),
+        Err(ContractViolation::WrongSize)
+    );
+    assert!(matches!(
+        verify(4, Fault::FillsWithZeros, &[7; 4]),
+        Err(ContractViolation::WrongData { .. })
+    ));
+    assert!(matches!(
+        verify(4, Fault::ChangesOnRead, &[0; 4]),
+        Err(ContractViolation::WrongData { .. })
+    ));
+    assert!(matches!(
+        verify(4, Fault::AlwaysFails, &[0; 4]),
+        Err(ContractViolation::ValidReadFailed { .. })
+    ));
+}
+
+/// A backend without any bounds checks is still protected, because requests
+/// are checked before they reach it.
+#[test]
+fn bounds_are_enforced_for_backends_that_do_not_check() {
+    let source = FaultySource::new(4, Fault::ChangesOnRead);
+    for (offset, length) in [(4, 1), (5, 0), (0, 5), (u64::MAX, 1), (u64::MAX, 2)] {
+        assert!(read(&source, offset, length).is_err());
+    }
+    assert_eq!(source.reads.load(Ordering::Relaxed), 0);
 }
