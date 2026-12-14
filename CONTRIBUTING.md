@@ -16,9 +16,15 @@ there is one, for example `feature/hr-0012-ntfs-mft-parser`.
 
 Rules:
 
-- Never commit directly to `main` or `develop`.
+- Every development task gets its own independent branch.
+- Never commit directly to `main` or `develop`. For `main` this rule has only
+  one exception, the initial repository setup, and it applies even when branch
+  protection is not enforced by GitHub.
 - Never force-push to `main` or `develop`.
 - Never delete `main` or `develop`.
+- Destructive GitHub operations (force push, branch or repository deletion,
+  history rewrites, visibility changes) need approval from the human developers.
+- The two Claude agents must not modify the same files at the same time.
 
 ## Commits
 
@@ -52,5 +58,6 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
 
 ## Test data
 
-Use only synthetic test data generated for the project. Real disk images and
-real user files are not allowed in the repository.
+Use only synthetic test data and controlled disk images created for testing.
+Real disk images and real user files are not allowed in tests or in the
+repository.

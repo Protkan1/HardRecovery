@@ -14,8 +14,8 @@ files where possible.
 ## Core principle
 
 The recovery engine works **read-only** on the source disk. It never writes to
-the disk being recovered from. Recovered data is always written to a separate
-destination chosen by the user.
+the disk being recovered from. Recovered data is always written to a
+destination on a different physical disk, chosen by the user.
 
 ## Current status
 
