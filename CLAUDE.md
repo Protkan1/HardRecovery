@@ -2,6 +2,10 @@
 
 Shared rules for every Claude agent working on HardRecovery.
 
+At the start of every task, read this file, [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)
+and the relevant ADRs. This file and the accepted ADRs are authoritative; if
+`PROJECT_CONTEXT.md` conflicts with them, stop and report the conflict.
+
 ## Team
 
 - Two human developers and two Claude agents (Claude A and Claude B).
@@ -33,6 +37,40 @@ Shared rules for every Claude agent working on HardRecovery.
 12. No destructive GitHub operations (for example force push, branch or
     repository deletion, history rewrites, visibility changes) without the
     approval of the human developers.
+
+## Accepted project decisions
+
+Accepted decisions are recorded as ADRs in [docs/adr](docs/adr/README.md).
+Agents must follow them; changing one needs a new ADR approved by the
+developers. A compact summary of the product, decisions, technical invariants
+and the recovery outcome contract is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md);
+it is not repeated here. Never add a support link or account details that the
+developers have not provided.
+
+## Language
+
+- Task result reports, review reports and explanations to the team are written
+  in **Turkish**.
+- Source code, code comments, technical documents, commit messages and pull
+  request descriptions are written in **English**.
+
+## Pull request management
+
+1. Each agent works on its own task branch.
+2. Each agent opens a pull request targeting `develop`.
+3. Claude B performs the primary technical review of pull requests.
+4. Claude B must not treat its own pull request as independently approved.
+5. Review reports are written in Turkish for ChatGPT's second review.
+6. When needed, the report includes the diff and test output, with sensitive
+   data removed.
+7. Developer approval is obtained before merging.
+8. The approval and the review result are recorded as a comment on the GitHub
+   pull request.
+9. Claude B merges only pull requests it has been explicitly authorised to
+   merge. An authorisation covers only the pull requests and reviewed commit
+   SHAs it names; new commits need a new review and authorisation.
+10. After a merge, the `develop` branch and the CI results are verified.
+11. Failed, skipped or unverifiable checks are never reported as passed.
 
 ## Working rules for agents
 
