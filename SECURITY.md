@@ -19,8 +19,11 @@ personal information. Security and privacy are core requirements.
 
 - **The source disk is read-only.** The recovery engine must never write to
   the disk it is recovering from.
-- Recovered data is written only to a destination chosen by the user, which
-  must not be on the source disk.
+- Recovered data is written only to a destination chosen by the user on a
+  different physical disk than the source disk. Another partition or volume
+  on the same physical disk is not accepted.
+- Recovery that is technically impossible is never reported as successful.
+  Partial or failed results are reported honestly.
 - No telemetry or data leaves the user's machine without explicit consent.
 - Logs must not contain file contents or personal data. File names and paths
   in logs should be minimized or masked where possible.
