@@ -1,0 +1,25 @@
+[workspace]
+resolver = "3"
+members = ["core/recovery-core"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+license = "PolyForm-Noncommercial-1.0.0"
+publish = false
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_docs = "deny"
+
+# Input is untrusted disk data, so anything that can panic is rejected.
+[workspace.lints.clippy]
+arithmetic_side_effects = "deny"
+expect_used = "deny"
+indexing_slicing = "deny"
+panic = "deny"
+unwrap_used = "deny"
+
+# Defence in depth: never wrap silently, even in release builds.
+[profile.release]
+overflow-checks = true
