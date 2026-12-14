@@ -5,6 +5,8 @@ members = ["core/recovery-core"]
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
+# Equal to the pinned version in rust-toolchain.toml, the only one tested.
+rust-version = "1.100.0"
 license = "PolyForm-Noncommercial-1.0.0"
 publish = false
 
