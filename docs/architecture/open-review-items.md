@@ -43,7 +43,7 @@ on synthetic disk images before code relies on it.
 | P-03 | The privacy scan is a heuristic. It cannot find every kind of personal data (for example names, addresses or data in binary files); human review remains required. | Accepted risk |
 | P-04 | Pinned checksums for gitleaks and cargo-deny were taken from the same GitHub release as the binaries. They detect corruption and later replacement, not a compromised release. | Accepted risk |
 | P-05 | `.github/deny.toml` and the Rust workflow have not yet run against a real workspace; they must be verified in the combined CI run. | Open |
-| P-06 | `PROJECT_CONTEXT.md` lists further MVP exclusions (fragmented carving, EFS, RAID, other OS disk access) that are not yet recorded as accepted ADRs. | Open, developer confirmation |
+| P-06 | MVP scope beyond ADR-0006/0010 (fragmented carving, EFS, RAID, other OS disk access, roadmap order) and the versioned Engine API with progress and cancellation are proposals, marked as such in `PROJECT_CONTEXT.md`, until recorded as accepted ADRs. | Open, developer confirmation |
 
 ## Closed
 

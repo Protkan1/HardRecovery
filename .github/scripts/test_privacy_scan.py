@@ -195,7 +195,61 @@ class PrivacyScanTests(unittest.TestCase):
         head = self.repo.commit("Co-Authored-By: Bot <" + NOREPLY + ">")
         self.assert_clean("--range", f"{self.base}..{head}")
 
+    # --- Merge commits ---------------------------------------------------------
+
+    def test_finds_content_deleted_on_a_merged_side_branch(self) -> None:
+        self.repo.git("checkout", "-q", "-b", "side")
+        self.repo.write("side.txt", EMAIL + "\n")
+        self.repo.commit()
+        self.repo.write("side.txt", "removed\n")
+        self.repo.commit()
+        self.repo.git("checkout", "-q", "main")
+        self.repo.git("merge", "-q", "--no-ff", "-m", "merge side", "side")
+        head = self.repo.git("rev-parse", "HEAD")
+        output = self.assert_finds("email", "--range", f"{self.base}..{head}")
+        self.assertNotIn(EMAIL, output)
+
+    def test_finds_content_added_by_a_merge_resolution(self) -> None:
+        self.repo.git("checkout", "-q", "-b", "side")
+        self.repo.write("README.md", "side version\n")
+        self.repo.commit()
+        self.repo.git("checkout", "-q", "main")
+        self.repo.write("README.md", "main version\n")
+        before_merge = self.repo.commit()
+        merge = run(["git", "merge", "-q", "side"], self.repo.root, self.repo.env)
+        self.assertNotEqual(merge.returncode, 0)  # conflict expected
+        self.repo.write("README.md", "resolved " + LINUX_HOME + "\n")
+        self.repo.git("add", "README.md")
+        self.repo.git("commit", "-q", "--no-edit")
+        head = self.repo.git("rev-parse", "HEAD")
+        # Only the merge commit is in this range.
+        self.assert_finds("home-path", "--range", f"{before_merge}..{head}", "--no-tree")
+
+    def test_clean_merge_is_clean(self) -> None:
+        self.repo.git("checkout", "-q", "-b", "side")
+        self.repo.write("side.txt", "synthetic\n")
+        self.repo.commit()
+        self.repo.git("checkout", "-q", "main")
+        self.repo.git("merge", "-q", "--no-ff", "-m", "merge side", "side")
+        head = self.repo.git("rev-parse", "HEAD")
+        self.assert_clean("--range", f"{self.base}..{head}")
+
     # --- Error cases: fail closed ---------------------------------------------
+
+    def test_missing_git_fails_closed(self) -> None:
+        env = dict(self.repo.env, PATH=str(self.tmp / "no-bin"))
+        result = run([sys.executable, str(SCANNER), "--full-history"], self.repo.root, env)
+        self.assertEqual(result.returncode, 2, result.stdout)
+
+    def test_corrupt_object_fails_closed(self) -> None:
+        self.repo.write("data.txt", "synthetic\n")
+        self.repo.commit()
+        blob = self.repo.git("rev-parse", "HEAD:data.txt")
+        obj = self.repo.root / ".git" / "objects" / blob[:2] / blob[2:]
+        obj.chmod(0o644)
+        obj.write_bytes(b"corrupt")
+        result = self.repo.scan("--full-history")
+        self.assertEqual(result.returncode, 2, result.stdout)
 
     def test_invalid_range_fails_closed(self) -> None:
         result = self.repo.scan("--range", "0" * 40 + "..HEAD")

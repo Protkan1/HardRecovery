@@ -6,13 +6,14 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 
 - HardRecovery is a free, offline disk data recovery and file repair application. Recover as many technically recoverable formats as possible; never promise recovery of destroyed data.
 - Windows first; keep the core portable for future Linux/macOS support.
-- Rust recovery engine; Tauri GUI later; GUI and CLI separated from the engine through a versioned API with progress and cancellation.
+- Rust recovery engine; Tauri GUI later (ADR-0001).
+- *Proposal, not yet an accepted ADR:* GUI and CLI separated from the engine through a versioned Engine API with progress and cancellation (see `docs/research/system-architecture.md`).
 - Modular, OS-independent core; platform abstraction layer for OS-specific operations.
 - Repository: private during development, public only after a security/privacy audit and approval from both human developers.
 - License: PolyForm Noncommercial 1.0.0 (`PolyForm-Noncommercial-1.0.0`), source-available, not OSI open source. Third-party commercial use is restricted according to the actual license, including its exceptions. Do not alter the official text.
-- Free, unlimited recovery; no ads, paid features, mandatory subscriptions, telemetry, covert tracking or mandatory internet access.
+- Free, unlimited recovery; no ads, paid features, subscriptions of any kind, telemetry, covert tracking or mandatory internet access.
 - Voluntary support through Buy Me a Coffee; no GitHub Sponsors. Do not invent a donation URL or create accounts without authorization.
-- Copyright/licensor identity, Required Notice, contribution licensing, revenue sharing and applicable legal obligations remain unresolved. Do not invent ownership or expose personal information. Resolve before public release.
+- **Open items:** copyright/licensor identity, Required Notice, contribution licensing, revenue sharing and applicable legal obligations remain unresolved (`docs/architecture/open-review-items.md`, L-01, L-02, L-09). Do not invent ownership or expose personal information. Resolve before public release.
 
 ## 2. Non-negotiable rules
 
@@ -25,7 +26,7 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 7. Use only synthetic data and controlled test images. Prefer generating images during tests; do not commit real disk images or recovered files.
 8. Agents must not edit the same files concurrently. Stop and report ownership conflicts.
 9. Work on explicitly assigned feature branches, with scoped changes.
-10. No direct commits/pushes to `main` after initial setup. Do not push directly to `develop` in ordinary tasks. Rules apply even without GitHub branch protection.
+10. No direct commits/pushes to `main` after initial setup. Direct commits/pushes to `develop` are strictly forbidden; changes reach `develop` only through reviewed, authorized PR merges. Rules apply even without GitHub branch protection.
 11. Never claim impossible, incomplete or unverified recovery as verified success.
 12. No destructive GitHub operations, force push, history rewriting or branch deletion without explicit human authorization.
 
@@ -52,7 +53,9 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 - Do not count duplicate ranges, fabricated padding, unrelated bytes or unreadable bytes as recovered content. Genuine zero-valued source bytes are valid.
 - A checksum alone is insufficient. Preserve validation failures and outcome reasons. Derive immutable outcomes from evidence; validators and evidence producers still require independent tests.
 
-## 4. MVP roadmap (ordered intent, not completion claims)
+## 4. MVP roadmap (proposal, not yet an accepted ADR)
+
+Ordered intent, not completion claims. Only the exclusions in ADR-0006 (running system disk) and ADR-0010 (BitLocker, file repair) are accepted; everything else in this section is a proposal until recorded in an ADR.
 
 1. Rust workspace and read-only core; governance, license and CI.
 2. Safe disk-image reader, MBR/GPT partition analysis.
@@ -61,7 +64,7 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 5. Safe Windows physical-disk access and honest recovery reports.
 6. Tauri GUI, integration/security/performance testing, alpha/beta and public release gate.
 
-File repair, fragmented carving, BitLocker/EFS, RAID and other OS disk access are outside the initial MVP. Extend later; do not imply they already work. UI scheduling may be adjusted by explicit task decisions.
+File repair and BitLocker are outside the initial MVP (ADR-0010). *Proposed, not yet accepted:* fragmented carving, EFS, RAID and other OS disk access also stay outside the initial MVP. Extend later; do not imply they already work. UI scheduling may be adjusted by explicit task decisions.
 
 ## 5. Agent collaboration and PR procedure
 

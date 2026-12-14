@@ -21,7 +21,8 @@ env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
   # Used only when the repository has no rust-toolchain file.
-  # A rust-toolchain.toml in the workspace always takes precedence.
+  # A rust-toolchain.toml in the workspace always takes precedence; keep this
+  # value equal to it (currently 1.100.0).
   FALLBACK_RUST_VERSION: 1.100.0
   CARGO_DENY_VERSION: 0.22.3
   CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
@@ -139,6 +140,19 @@ jobs:
             echo "::error title=Rust workspace missing::Cargo.toml or Cargo.lock not found. Dependency checks could not run; this is a failure, not a pass."
             exit 1
           fi
+
+      # cargo-deny runs `cargo metadata`, which needs the pinned toolchain.
+      - name: Install toolchain
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
+            rustup toolchain install
+          else
+            rustup toolchain install "$FALLBACK_RUST_VERSION" --profile minimal
+            rustup default "$FALLBACK_RUST_VERSION"
+          fi
+          cargo --version
 
       # The release binary is installed directly and checked against a pinned
       # SHA-256, instead of a Docker action that downloads it unverified.
