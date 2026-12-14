@@ -44,11 +44,17 @@ See the [architecture decision records](docs/adr/README.md) for details.
 ## Automated checks
 
 - Every pull request runs a secret scan (gitleaks, findings redacted) and a
-  personal data scan of files and commit metadata.
+  personal data scan of file contents (including UTF-16), file names, commit
+  messages and commit metadata for every commit, including content deleted by
+  later commits. Findings show only the rule and location, never the value.
+- The personal data scan fails closed on errors. It is a heuristic: it cannot
+  guarantee that all personal data is found, so human review remains
+  required.
 - Rust dependencies are checked with `cargo-deny` for security advisories,
   licenses and sources.
 - CI workflows run with read-only permissions, pin third-party actions to a
-  commit SHA, and do not give pull request code access to secrets.
+  commit SHA, verify downloaded tools against pinned SHA-256 checksums, and
+  do not give pull request code access to secrets.
 
 ## Reporting a vulnerability
 

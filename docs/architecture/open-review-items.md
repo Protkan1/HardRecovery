@@ -32,6 +32,7 @@ on synthetic disk images before code relies on it.
 | L-06 | **Tauri front-end (JavaScript) dependencies** need a license check equivalent to `cargo-deny`. | Open until the GUI exists |
 | L-07 | **Commercial use wording:** confirm that the README summary of PolyForm Noncommercial matches the developers' intent, for example for paid recovery services and company use. | Open, developer review |
 | L-08 | This project documentation is not legal advice. A legal review is recommended before the first public release. | Open |
+| L-09 | **Revenue sharing** between the developers (for example voluntary support income) and related legal obligations are unresolved. | Open, developer decision |
 
 ## Process
 
@@ -39,6 +40,10 @@ on synthetic disk images before code relies on it.
 |----|------|--------|
 | P-01 | Branch protection is not available on the current GitHub plan; review and merge rules are enforced by process only. | Accepted risk |
 | P-02 | The research documents use older result state names; ADR-0009 is authoritative. | Informational |
+| P-03 | The privacy scan is a heuristic. It cannot find every kind of personal data (for example names, addresses or data in binary files); human review remains required. | Accepted risk |
+| P-04 | Pinned checksums for gitleaks and cargo-deny were taken from the same GitHub release as the binaries. They detect corruption and later replacement, not a compromised release. | Accepted risk |
+| P-05 | `.github/deny.toml` and the Rust workflow have not yet run against a real workspace; they must be verified in the combined CI run. | Open |
+| P-06 | `PROJECT_CONTEXT.md` lists further MVP exclusions (fragmented carving, EFS, RAID, other OS disk access) that are not yet recorded as accepted ADRs. | Open, developer confirmation |
 
 ## Closed
 

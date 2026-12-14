@@ -2,6 +2,10 @@
 
 Shared rules for every Claude agent working on HardRecovery.
 
+At the start of every task, read this file, [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)
+and the relevant ADRs. This file and the accepted ADRs are authoritative; if
+`PROJECT_CONTEXT.md` conflicts with them, stop and report the conflict.
+
 ## Team
 
 - Two human developers and two Claude agents (Claude A and Claude B).
@@ -36,23 +40,12 @@ Shared rules for every Claude agent working on HardRecovery.
 
 ## Accepted project decisions
 
-Recorded in [docs/adr](docs/adr/README.md). Agents must follow them; changing
-one needs a new ADR approved by the developers.
-
-- Recovery engine in Rust; GUI in Tauri; Windows first, Linux and macOS later.
-- Platform-independent core; OS access only through the platform layer.
-- Read-only `SourceReader`; all output only through `OutputSink`.
-- Output on a different physical disk; ambiguous disk mappings are refused.
-- The running system disk is refused in the MVP.
-- Disk image analysis runs as a normal user; least privilege everywhere.
-- Only allowlisted, query-type physical disk commands.
-- Result states: `Verified`, `RecoveredUnverified`, `Partial`, `Failed`.
-  Metadata alone is not a recovery; a checksum match alone is not verification.
-- BitLocker and file repair are outside the MVP.
-- Offline, no telemetry, no ads, no paid features, no hidden tracking.
-- License: PolyForm Noncommercial 1.0.0 (source-available). Support through
-  Buy Me a Coffee; no GitHub Sponsors. Never add a support link or account
-  details that the developers have not provided.
+Accepted decisions are recorded as ADRs in [docs/adr](docs/adr/README.md).
+Agents must follow them; changing one needs a new ADR approved by the
+developers. A compact summary of the product, decisions, technical invariants
+and the recovery outcome contract is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md);
+it is not repeated here. Never add a support link or account details that the
+developers have not provided.
 
 ## Language
 
@@ -74,7 +67,8 @@ one needs a new ADR approved by the developers.
 8. The approval and the review result are recorded as a comment on the GitHub
    pull request.
 9. Claude B merges only pull requests it has been explicitly authorised to
-   merge. An authorisation covers only the pull requests it names.
+   merge. An authorisation covers only the pull requests and reviewed commit
+   SHAs it names; new commits need a new review and authorisation.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
 

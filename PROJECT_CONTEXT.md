@@ -1,0 +1,97 @@
+# HardRecovery — Shared Project Context
+
+This file is the concise shared reference for Claude A, Claude B and human developers. Read it at the start of each task together with `CLAUDE.md` and the relevant ADRs. It does not grant permission to install tools, merge PRs or modify files outside a task's scope.
+
+## 1. Product and approved decisions
+
+- HardRecovery is a free, offline disk data recovery and file repair application. Recover as many technically recoverable formats as possible; never promise recovery of destroyed data.
+- Windows first; keep the core portable for future Linux/macOS support.
+- Rust recovery engine; Tauri GUI later; GUI and CLI separated from the engine through a versioned API with progress and cancellation.
+- Modular, OS-independent core; platform abstraction layer for OS-specific operations.
+- Repository: private during development, public only after a security/privacy audit and approval from both human developers.
+- License: PolyForm Noncommercial 1.0.0 (`PolyForm-Noncommercial-1.0.0`), source-available, not OSI open source. Third-party commercial use is restricted according to the actual license, including its exceptions. Do not alter the official text.
+- Free, unlimited recovery; no ads, paid features, mandatory subscriptions, telemetry, covert tracking or mandatory internet access.
+- Voluntary support through Buy Me a Coffee; no GitHub Sponsors. Do not invent a donation URL or create accounts without authorization.
+- Copyright/licensor identity, Required Notice, contribution licensing, revenue sharing and applicable legal obligations remain unresolved. Do not invent ownership or expose personal information. Resolve before public release.
+
+## 2. Non-negotiable rules
+
+1. No private or sensitive personal data in source, docs, tests, logs, commit messages or repository metadata. Use privacy-preserving commit identities; never print secrets.
+2. No credentials, tokens, private keys, personal paths or real user data in the repository.
+3. Keep the repository private during development.
+4. Public release requires a privacy/security audit and explicit approval from both developers.
+5. Never write to the source disk. Source access is read-only. Application read-only access does not prevent OS or other processes from writing.
+6. Recovered output must go to a different physical disk. Refuse overlapping or ambiguous physical-disk mappings; no bypass. Recheck before write batches.
+7. Use only synthetic data and controlled test images. Prefer generating images during tests; do not commit real disk images or recovered files.
+8. Agents must not edit the same files concurrently. Stop and report ownership conflicts.
+9. Work on explicitly assigned feature branches, with scoped changes.
+10. No direct commits/pushes to `main` after initial setup. Do not push directly to `develop` in ordinary tasks. Rules apply even without GitHub branch protection.
+11. Never claim impossible, incomplete or unverified recovery as verified success.
+12. No destructive GitHub operations, force push, history rewriting or branch deletion without explicit human authorization.
+
+## 3. Technical invariants
+
+- GUI/CLI normally run without administrator privileges. Image analysis requires no elevation. Only narrowly scoped physical-disk operations may require elevation in later phases; restrict local IPC and disk commands to authorized operations.
+- Reject the running system disk as a recovery source in the MVP. Do not experiment on real physical disks during foundation/image-parser tasks.
+- `SourceReader` exposes no write operation; `OutputSink` is the designated recovery-output writer. Keep source and destination safety independent of UI checks.
+- Use checked offset/length arithmetic, bounded memory use and explicit errors. Treat all disk data as untrusted. Avoid uncontrolled panics and unsafe Rust in the core. Any future OS FFI exception requires separate review and approval.
+- Centralize source bounds checks; all backends must obey the read contract and pass shared contract tests. A failed exact read invalidates the caller's buffer for that request. Retry/salvage logic belongs in a higher layer.
+- Do not assume every disk image uses 512-byte sectors. Sector geometry belongs to the image/partition phase.
+- For failing disks, prefer imaging to a separate physical disk before recovery when safe and supported; do not silently override the system-disk policy.
+
+### Recovery outcome contract
+
+| Status | Meaning |
+| --- | --- |
+| `Verified` | Confirmed size, complete genuine content and adequate passed format/integrity checks (integrity may be explicitly not applicable). Does not guarantee byte-for-byte identity with the original without independent evidence. |
+| `RecoveredUnverified` | Content recovered but not fully verified; may include complete content with failed format validation, with reasons recorded. |
+| `Partial` | Some genuine content recovered; missing ranges and reasons must be reported. |
+| `Failed` | No usable content recovered. Metadata alone does not count as recovered content. |
+
+- A genuinely empty file with trustworthy metadata may be `RecoveredUnverified` with `ConfirmedEmpty`; unknown-size or lost nonempty content is not equivalent. Recorded in ADR-0009.
+- Do not count duplicate ranges, fabricated padding, unrelated bytes or unreadable bytes as recovered content. Genuine zero-valued source bytes are valid.
+- A checksum alone is insufficient. Preserve validation failures and outcome reasons. Derive immutable outcomes from evidence; validators and evidence producers still require independent tests.
+
+## 4. MVP roadmap (ordered intent, not completion claims)
+
+1. Rust workspace and read-only core; governance, license and CI.
+2. Safe disk-image reader, MBR/GPT partition analysis.
+3. Deleted-file recovery: NTFS, then exFAT/FAT32.
+4. Contiguous file carving: JPEG, PNG, PDF, ZIP/OOXML.
+5. Safe Windows physical-disk access and honest recovery reports.
+6. Tauri GUI, integration/security/performance testing, alpha/beta and public release gate.
+
+File repair, fragmented carving, BitLocker/EFS, RAID and other OS disk access are outside the initial MVP. Extend later; do not imply they already work. UI scheduling may be adjusted by explicit task decisions.
+
+## 5. Agent collaboration and PR procedure
+
+- Claude A: recovery engine and Rust implementation by assigned scope. Claude B: governance, CI, architecture, cross-review and authorized merges by assigned scope. Task-specific file ownership overrides these default role descriptions.
+- Both agents read the current repository rules and relevant ADRs, fetch current `develop`, verify the expected base and work only on assigned files. If task context is missing, report the blocker rather than guess.
+- `main` is stable; `develop` is integration. Each task gets a scoped branch and PR targeting `develop` unless explicitly instructed otherwise.
+- Neither agent self-approves its PR. Cross-review by the other agent; Claude B coordinates primary review, ChatGPT coordinates secondary review using sanitized reports/diffs. Human developers authorize merges explicitly and record approval/review in PR comments.
+- Claude B alone carries out authorized merges in this workflow. Authorization is limited to named PRs and reviewed SHAs; changed commits require renewed review.
+- Validate combined changes before merging interdependent PRs, then rerun checks against updated `develop`. Never merge failed/unrun required checks as if they passed. If an exceptional bootstrap sequence is needed, obtain explicit authorization and document it.
+- GitHub branch protection has been reported unavailable on the current private Free repository. Apply these rules manually; recheck capability when needed.
+- Reports and human-facing conversations: Turkish. Source code, code comments, technical docs, commits and PR descriptions: English.
+
+### Compact task format
+
+Each prompt needs only: task ID, goal, expected base/relevant PR SHAs, owned paths, branch, concrete deliverables, acceptance checks, exceptions/permissions, and report requirements. Reference this file and `CLAUDE.md` instead of repeating the full policy. Never omit task-specific scope or permissions.
+
+### Compact result format (in Turkish)
+
+Task ID; status; branch/PR/base and head SHA; changed files; implementation summary; tests passed/failed/not run; dependencies/licenses; privacy/security findings; blockers and remaining risks; sanitized critical diff excerpts when needed. Review reports also name the exact reviewed SHA and severity of each finding. Stop after the task; do not autonomously begin the next phase.
+
+## 6. Quality and privacy gates
+
+- Run relevant Rust checks: `cargo fmt --all -- --check`, `cargo clippy --locked --workspace --all-targets -- -D warnings`, `cargo test --workspace --locked`, `cargo build --workspace --locked`.
+- CI: Linux and Windows checks, cargo-deny advisory/license checks, secret and personal-data scans. Use locked dependencies where supported, minimal workflow permissions, verified/pinned third-party Actions and a reviewed toolchain policy. Do not install tools without appropriate permission.
+- Privacy scanner must fail closed on scan errors; review relevant commit history, metadata, messages, paths and content, including subsequently deleted content. Redact findings. Use synthetic regression tests and narrow allowlists. No scanner guarantees detection of all personal data.
+- No test suppression or weakened checks to manufacture success. Distinguish reported, independently verified, failed and unrun checks.
+- Review transitive licenses and advisories before adding dependencies. No incompatible third-party code copying. MPL-2.0 requires separate approval; exFAT patent/licensing and contribution terms remain open review items.
+
+## 7. Authority and maintenance
+
+`CLAUDE.md` and human-approved ADRs are the authoritative repository rules. This file is a compact index/reference, not a competing policy. If it conflicts with an authoritative decision or a newer explicit human instruction, stop and report the discrepancy instead of silently choosing. Do not change immutable rules or approve new architecture decisions through this summary alone.
+
+Keep live task status, PR SHAs, test counts and transient findings in PR reports or a separate status document; do not duplicate them here. Update this file only when durable decisions change, in an authorized documentation task, with review. For HR-0003, follow the active task instructions and open PRs rather than assuming this reference grants any merge permission.

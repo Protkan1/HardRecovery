@@ -22,8 +22,9 @@ after the first release (MVP).
   a destination on another physical disk. If that cannot be proven, the
   operation is refused.
 - **Honest results.** Every file is reported as `Verified`,
-  `RecoveredUnverified`, `Partial` or `Failed`. Finding a file's metadata is not
-  a successful recovery.
+  `RecoveredUnverified`, `Partial` or `Failed`, with reasons and missing
+  ranges. Finding a file's metadata is not a successful recovery, and a
+  checksum match alone is not verification.
 - **Private and offline.** No internet connection is required. There is no
   telemetry, advertising or hidden tracking.
 - **Free and unlimited recovery.** No paid features and no subscriptions.
@@ -62,6 +63,7 @@ Open questions and unverified statements are tracked in
 - [CONTRIBUTING.md](CONTRIBUTING.md): branch, commit and pull request rules
 - [SECURITY.md](SECURITY.md): security and data privacy rules
 - [CLAUDE.md](CLAUDE.md): rules for Claude agents working on this project
+- [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): compact shared project context
 - [docs/adr](docs/adr/README.md): architecture decision records
 - [docs/research](docs/research): research reports
 

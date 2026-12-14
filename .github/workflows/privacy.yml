@@ -44,10 +44,11 @@ jobs:
           tar -xzf "$RUNNER_TEMP/$archive" -C "$RUNNER_TEMP" gitleaks
           "$RUNNER_TEMP/gitleaks" version
 
+      # No --verbose: verbose findings include commit author details.
       - name: Scan full history
         shell: bash
         run: |
-          "$RUNNER_TEMP/gitleaks" git --redact --no-banner --verbose .
+          "$RUNNER_TEMP/gitleaks" git --redact --no-banner .
 
   privacy:
     name: personal data scan
@@ -61,7 +62,12 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Scan files and commit metadata
+      - name: Test the scanner on synthetic repositories
+        shell: bash
+        run: python3 -m unittest discover -s .github/scripts -p "test_*.py" -v
+
+      # Fails closed: any git error exits with code 2.
+      - name: Scan files, history and commit metadata
         shell: bash
         env:
           EVENT_NAME: ${{ github.event_name }}
@@ -69,4 +75,4 @@ jobs:
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE: ${{ github.event.before }}
           PUSH_AFTER: ${{ github.sha }}
-        run: bash .github/scripts/privacy-scan.sh
+        run: python3 .github/scripts/privacy_scan.py

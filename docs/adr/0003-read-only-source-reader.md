@@ -18,6 +18,13 @@ disk. Any write can destroy the data the user is trying to recover.
 - The software never mounts, repairs, locks, dismounts, formats or trims a
   source, and never runs file system repair tools on it.
 - Memory-mapping of source disks is not used.
+- **Bounds checks are centralised.** Every read is validated with checked
+  arithmetic against the source size in one place before any backend is
+  called. Backends cannot be reached without that check, and every backend
+  must pass the same shared contract tests.
+- **A failed exact read invalidates the caller's buffer** for that request.
+  Its contents must not be used. Retry and salvage logic belongs to a higher
+  layer, which records unreadable ranges instead of filling them.
 
 ## Consequences
 

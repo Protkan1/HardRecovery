@@ -20,6 +20,11 @@ concurrency:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: 0
+  # Used only when the repository has no rust-toolchain file.
+  # A rust-toolchain.toml in the workspace always takes precedence.
+  FALLBACK_RUST_VERSION: 1.100.0
+  CARGO_DENY_VERSION: 0.22.3
+  CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
 
 jobs:
   linux:
@@ -36,19 +41,20 @@ jobs:
       - name: Require Rust workspace
         shell: bash
         run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::error title=Rust workspace missing::Cargo.toml not found. Rust checks could not run; this is a failure, not a pass."
+          if [ ! -f Cargo.toml ] || [ ! -f Cargo.lock ]; then
+            echo "::error title=Rust workspace missing::Cargo.toml or Cargo.lock not found. Rust checks could not run; this is a failure, not a pass."
             exit 1
           fi
 
       - name: Install toolchain
         shell: bash
         run: |
+          set -euo pipefail
           if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
             rustup toolchain install
           else
-            rustup toolchain install stable --profile minimal --component rustfmt,clippy
-            rustup default stable
+            rustup toolchain install "$FALLBACK_RUST_VERSION" --profile minimal --component rustfmt,clippy
+            rustup default "$FALLBACK_RUST_VERSION"
           fi
           rustup component add rustfmt clippy
           rustc --version
@@ -58,14 +64,15 @@ jobs:
         with:
           save-if: ${{ github.event_name == 'push' }}
 
+      # cargo fmt has no --locked option; it does not resolve dependencies.
       - name: cargo fmt
         run: cargo fmt --all -- --check
 
       - name: cargo clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: cargo test
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
 
   windows:
     name: clippy, build, test (Windows)
@@ -81,19 +88,20 @@ jobs:
       - name: Require Rust workspace
         shell: bash
         run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::error title=Rust workspace missing::Cargo.toml not found. Windows build could not run; this is a failure, not a pass."
+          if [ ! -f Cargo.toml ] || [ ! -f Cargo.lock ]; then
+            echo "::error title=Rust workspace missing::Cargo.toml or Cargo.lock not found. Windows build could not run; this is a failure, not a pass."
             exit 1
           fi
 
       - name: Install toolchain
         shell: bash
         run: |
+          set -euo pipefail
           if [ -f rust-toolchain.toml ] || [ -f rust-toolchain ]; then
             rustup toolchain install
           else
-            rustup toolchain install stable --profile minimal --component clippy
-            rustup default stable
+            rustup toolchain install "$FALLBACK_RUST_VERSION" --profile minimal --component clippy
+            rustup default "$FALLBACK_RUST_VERSION"
           fi
           rustup component add clippy
           rustc --version
@@ -105,13 +113,13 @@ jobs:
 
       # Windows-only code (cfg(windows)) is linted only here.
       - name: cargo clippy
-        run: cargo clippy --workspace --all-targets -- -D warnings
+        run: cargo clippy --locked --workspace --all-targets -- -D warnings
 
       - name: cargo build
-        run: cargo build --workspace --all-targets
+        run: cargo build --locked --workspace --all-targets
 
       - name: cargo test
-        run: cargo test --workspace
+        run: cargo test --locked --workspace
 
   dependencies:
     name: dependency security and licenses (cargo-deny)
@@ -127,13 +135,28 @@ jobs:
       - name: Require Rust workspace
         shell: bash
         run: |
-          if [ ! -f Cargo.toml ]; then
-            echo "::error title=Rust workspace missing::Cargo.toml not found. Dependency checks could not run; this is a failure, not a pass."
+          if [ ! -f Cargo.toml ] || [ ! -f Cargo.lock ]; then
+            echo "::error title=Rust workspace missing::Cargo.toml or Cargo.lock not found. Dependency checks could not run; this is a failure, not a pass."
             exit 1
           fi
 
-      # Checks advisories (security), licenses, bans and sources.
-      - uses: EmbarkStudios/cargo-deny-action@bb119f768ea239e765aeaef5769558d4f21213aa # v2.1.5
-        with:
-          command: check
-          command-arguments: --config .github/deny.toml
+      # The release binary is installed directly and checked against a pinned
+      # SHA-256, instead of a Docker action that downloads it unverified.
+      - name: Install cargo-deny (checksum verified)
+        shell: bash
+        run: |
+          set -euo pipefail
+          name="cargo-deny-${CARGO_DENY_VERSION}-x86_64-unknown-linux-musl"
+          curl -fsSL -o "$RUNNER_TEMP/$name.tar.gz" \
+            "https://github.com/EmbarkStudios/cargo-deny/releases/download/${CARGO_DENY_VERSION}/${name}.tar.gz"
+          echo "${CARGO_DENY_SHA256}  $RUNNER_TEMP/$name.tar.gz" | sha256sum --check --strict
+          tar -xzf "$RUNNER_TEMP/$name.tar.gz" -C "$RUNNER_TEMP"
+          install -m 0755 "$RUNNER_TEMP/$name/cargo-deny" "$RUNNER_TEMP/cargo-deny"
+          "$RUNNER_TEMP/cargo-deny" --version
+
+      # advisories (vulnerabilities, unsound, unmaintained, yanked),
+      # licenses, bans and sources. --locked keeps Cargo.lock authoritative.
+      - name: cargo deny check
+        run: >
+          "$RUNNER_TEMP/cargo-deny" --locked --all-features
+          --config .github/deny.toml check
