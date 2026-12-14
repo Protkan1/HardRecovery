@@ -251,6 +251,29 @@ fn contradictory_byte_counts_give_no_outcome() {
     );
 }
 
+/// The documented way to handle an untrusted size that contradicts the content.
+#[test]
+fn contradicted_unconfirmed_size_can_be_reassessed_as_unknown() {
+    let evidence = RecoveryEvidence {
+        size: FileSize::Unconfirmed(80),
+        ..complete()
+    };
+    assert!(matches!(
+        evidence.clone().assess(),
+        Err(EvidenceError::ByteCountMismatch { .. })
+    ));
+    assert_eq!(
+        assess(RecoveryEvidence {
+            size: FileSize::Unknown,
+            ..evidence
+        }),
+        Ok((
+            RecoveryStatus::RecoveredUnverified,
+            OutcomeReason::SizeNotConfirmed
+        ))
+    );
+}
+
 #[test]
 fn status_identifiers_are_stable() {
     let names = [

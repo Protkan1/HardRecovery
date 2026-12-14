@@ -10,6 +10,10 @@ pub enum FileSize {
     /// format check that determined where the file ends.
     Confirmed(u64),
     /// Stated by metadata that is damaged, stale or could not be checked.
+    ///
+    /// Recovered and missing bytes must still add up to it. If they do not, the
+    /// stated size is probably wrong: treat it as [`Unknown`](Self::Unknown)
+    /// and assess again. Do not change the byte counts to make them fit.
     Unconfirmed(u64),
     /// Not known at all.
     Unknown,
@@ -30,6 +34,9 @@ pub enum EvidenceError {
     /// A missing range has no known end although the file size is known.
     UnknownEndWithKnownSize,
     /// Recovered and missing bytes do not add up to the file size.
+    ///
+    /// If the size was [`FileSize::Unconfirmed`], the caller should assess the
+    /// file again with [`FileSize::Unknown`].
     ByteCountMismatch {
         /// Full size of the file.
         file_size: u64,
@@ -172,7 +179,7 @@ impl RecoveryEvidence {
 /// changed afterwards. A `Verified` outcome therefore always carries the
 /// evidence that supports it. The fields are private:
 ///
-/// ```compile_fail
+/// ```compile_fail,E0616
 /// fn upgrade(outcome: &mut hardrecovery_core::RecoveryOutcome) {
 ///     outcome.status = hardrecovery_core::RecoveryStatus::Verified;
 /// }

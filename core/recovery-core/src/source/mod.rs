@@ -18,7 +18,7 @@ use crate::{SourceError, SourceRange};
 /// automatically, so the bounds checks in
 /// [`read_exact_at`](Self::read_exact_at) cannot be skipped or replaced:
 ///
-/// ```compile_fail
+/// ```compile_fail,E0277
 /// use hardrecovery_core::{SourceError, SourceReader};
 ///
 /// struct Unchecked;
@@ -69,7 +69,13 @@ pub trait SourceReader: Send + Sync + sealed::Sealed {
 ///   Unreadable bytes must be reported as an error, not replaced by filler
 ///   such as zeros.
 ///
-/// Test every implementation with [`contract::verify`].
+/// # Risk: the core trusts the backend
+///
+/// The core checks the requested range, but it cannot tell whether the
+/// delivered bytes are genuine. A backend that breaks this contract, for example
+/// by returning `Ok` for bytes it could not read, can make lost content look
+/// recovered. Test every implementation with [`contract::verify`] and review how
+/// it handles read errors, which that test does not cover.
 pub trait SourceBackend: Send + Sync {
     /// Size of the source in bytes. Must not change while the source is open.
     fn total_size(&self) -> u64;
