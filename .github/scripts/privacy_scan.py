@@ -68,8 +68,15 @@ _NAME = r"([^\s\\/\"'<>|:*?`]+(?: [^\s\\/\"'<>|:*?`]+)?)"
 HOME_PATHS = [
     # Windows, any slash style, also inside escaped strings and \\?\ prefixes.
     re.compile(r"(?i)\b[a-z]:[\\/]+(?:users|documents and settings)[\\/]+" + _NAME),
-    # WSL view of a Windows profile.
-    re.compile(r"(?i)/mnt/[a-z]/users/" + _NAME),
+    # WSL (/mnt/c), Cygwin (/cygdrive/c) and MSYS/Git Bash (/c) views of a
+    # Windows profile.
+    re.compile(r"(?i)(?<![\w.])(?:/mnt|/cygdrive)?/[a-z]/users/" + _NAME),
+    # UNC paths to a profile or home directory, for example
+    # \\server\c$\Users\<name> or \\wsl$\distro\home\<name>, also escaped.
+    re.compile(
+        r"(?i)(?<![\w])\\{2,}[^\\/\s]+(?:[\\/]+[^\\/\s]+){0,3}?[\\/]+"
+        r"(?:users|home|documents and settings)[\\/]+" + _NAME
+    ),
     # Linux.
     re.compile(r"(?<![\w.])/home/" + _NAME),
     # macOS.
@@ -83,7 +90,21 @@ PHONE_PATTERNS = [
     re.compile(r"(?<![\w+])\+\d{1,3}[ .-]?\(?\d{1,4}\)?(?:[ .-]?\d{2,4}){2,4}(?![\w])"),
     re.compile(r"(?<![\w])\(?0?5\d{2}\)?[ .-]\d{3}[ .-]\d{2}[ .-]\d{2}(?![\w])"),
 ]
-URL = re.compile(r"\b[a-z][a-z0-9+.-]*://[^\s<>\"')\]]+", re.IGNORECASE)
+# Web and other URLs are removed before the path and phone rules run.
+# file: URIs are kept, because they contain local paths
+# (file:///C:/Users/<name>, file:///home/<name>).
+URL = re.compile(r"\b(?!file:)[a-z][a-z0-9+.-]*://[^\s<>\"')\]]+", re.IGNORECASE)
+
+
+def escape_data(text: str) -> str:
+    """Escapes text for a GitHub Actions workflow command.
+
+    File names and other repository data must not be able to end the current
+    command or start a new one (for example with a newline followed by "::").
+    """
+    text = text.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    # Remove any other control characters.
+    return "".join(ch if ch.isprintable() else "?" for ch in text)
 
 
 @dataclass(frozen=True)
@@ -343,12 +364,12 @@ def main() -> int:
                     git("rev-parse", "--verify", "--quiet", f"{end}^{{commit}}")
         findings, skipped = scan(rev_range, include_tree=not args.no_tree)
     except ScanError as exc:
-        print(f"::error::Privacy scan error: {exc}. Failing closed.")
+        print(f"::error::Privacy scan error: {escape_data(str(exc))}. Failing closed.")
         return 2
 
-    scope = f"range {rev_range}" if rev_range else "full history"
+    scope = escape_data(f"range {rev_range}" if rev_range else "full history")
     for finding in findings:
-        print(f"::error::{finding.rule} at {finding.where} (value hidden)")
+        print(f"::error::{finding.rule} at {escape_data(finding.where)} (value hidden)")
     if skipped:
         print(f"::notice::{skipped} binary or oversized blob(s) were not scanned.")
     if findings:

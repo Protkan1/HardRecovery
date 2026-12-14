@@ -29,6 +29,15 @@ WSL_HOME = "/mnt/c/" + "Users/" + "carol"
 PHONE_INTL = "+" + "90 5" + "32 123 45 67"
 PHONE_TR = "05" + "32 123 45 67"
 FULLWIDTH_EMAIL = "alice" + "\uff20" + "corp-mail.io"
+BS = "\\"
+MSYS_HOME = "/c/" + "Users/" + "alice"
+CYGWIN_HOME = "/cygdrive/d/" + "users/" + "bob"
+FILE_URI_WIN = "file:///C:/" + "Users/" + "alice/doc.txt"
+FILE_URI_LINUX = "file:///" + "home/" + "alice/doc.txt"
+FILE_URI_MAC = "file:///" + "Users/" + "alice/doc.txt"
+UNC_PROFILE = BS * 2 + "fileserver" + BS + "c$" + BS + "Users" + BS + "alice"
+UNC_WSL = BS * 2 + "wsl$" + BS + "Ubuntu" + BS + "home" + BS + "alice"
+UNC_ESCAPED = BS * 4 + "fileserver" + BS * 2 + "Users" + BS * 2 + "carol"
 
 
 def run(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
@@ -106,6 +115,14 @@ class PrivacyScanTests(unittest.TestCase):
             (LINUX_HOME, "home-path"),
             (MAC_HOME, "home-path"),
             (WSL_HOME, "home-path"),
+            (MSYS_HOME, "home-path"),
+            (CYGWIN_HOME, "home-path"),
+            (FILE_URI_WIN, "home-path"),
+            (FILE_URI_LINUX, "home-path"),
+            (FILE_URI_MAC, "home-path"),
+            (UNC_PROFILE, "home-path"),
+            (UNC_WSL, "home-path"),
+            (UNC_ESCAPED, "home-path"),
             (PHONE_INTL, "phone"),
             (PHONE_TR, "phone"),
         ]:
@@ -186,6 +203,9 @@ class PrivacyScanTests(unittest.TestCase):
             "date 2026-12-14, version 1.100.0, offset 0x7FFFFFFFFFFFFFFF",
             "let end = offset + 4096; ranges +367/-0",
             "yanked" + AT + "0.1.1",
+            "file:///C:/" + "Users/" + "<user>/x and file:///" + "home/runner/x",
+            BS * 2 + "fileserver" + BS + "Users" + BS + "Public" + BS + "x",
+            "src/c/" + "users/list.rs and https://host/c/" + "users/alice",
             "regex: /" + "home/[a-z][a-z0-9._-]+ and C:" + "\\\\" + "Users" + "\\\\" + "(.+)",
         ]) + "\n")
         self.repo.commit()
@@ -194,6 +214,27 @@ class PrivacyScanTests(unittest.TestCase):
     def test_noreply_identity_is_clean(self) -> None:
         head = self.repo.commit("Co-Authored-By: Bot <" + NOREPLY + ">")
         self.assert_clean("--range", f"{self.base}..{head}")
+
+    # --- Log injection ---------------------------------------------------------
+
+    def test_file_names_cannot_inject_workflow_commands(self) -> None:
+        # Created through the index, so it also works where the file system
+        # does not allow newlines in names.
+        blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=self.repo.root,
+                              input=EMAIL + "\n", capture_output=True, text=True,
+                              env=self.repo.env).stdout.strip()
+        name = "a\n::warning::injected%0A\r::error::x.txt"
+        # protectNTFS would refuse such a name on Windows hosts.
+        self.repo.git("-c", "core.protectNTFS=false", "update-index", "--add",
+                      "--cacheinfo", f"100644,{blob},{name}")
+        self.repo.git("commit", "-q", "-m", "test: odd name")
+        result = self.repo.scan("--full-history")
+        self.assertEqual(result.returncode, 1, result.stdout)
+        for line in result.stdout.splitlines():
+            self.assertFalse(line.startswith("::warning::injected"), line)
+            self.assertFalse(line.startswith("::error::x.txt"), line)
+        self.assertIn("%0A", result.stdout)
+        self.assertNotIn(EMAIL, result.stdout)
 
     # --- Merge commits ---------------------------------------------------------
 

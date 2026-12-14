@@ -50,7 +50,7 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 | `Failed` | No usable content recovered. Metadata alone does not count as recovered content. |
 
 - A genuinely empty file with trustworthy metadata may be `RecoveredUnverified` with `ConfirmedEmpty`; unknown-size or lost nonempty content is not equivalent. Recorded in ADR-0009.
-- Do not count duplicate ranges, fabricated padding, unrelated bytes or unreadable bytes as recovered content. Genuine zero-valued source bytes are valid.
+- Do not count duplicate ranges, fabricated padding, unrelated bytes or unreadable bytes as recovered content. Zero bytes read from the source are original content only when other evidence supports them; zeros returned after TRIM, wiping or formatting are not. Readable bytes at a metadata location do not by themselves prove they still belong to the file (ADR-0009).
 - A checksum alone is insufficient. Preserve validation failures and outcome reasons. Derive immutable outcomes from evidence; validators and evidence producers still require independent tests.
 
 ## 4. MVP roadmap (proposal, not yet an accepted ADR)

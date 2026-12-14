@@ -46,6 +46,27 @@ on synthetic disk images before code relies on it.
 | P-07 | **Temporary CI bootstrap exception:** the `gate` job in `.github/workflows/rust.yml` skips the Rust checks (reported as not applicable) only for the HR-0003 governance PR while no workspace exists. Remove the exception, and this item, once HR-0003 is merged and `develop` contains the Rust workspace. | Open, remove after HR-0003 |
 | P-06 | MVP scope beyond ADR-0006/0010 (fragmented carving, EFS, RAID, other OS disk access, roadmap order) and the versioned Engine API with progress and cancellation are proposals, marked as such in `PROJECT_CONTEXT.md`, until recorded as accepted ADRs. | Open, developer confirmation |
 
+## Low-severity review follow-ups
+
+Findings from the HR-0003 reviews that do not block merging. Each needs a
+fix or an explicit decision in a later task.
+
+| ID | Area | Item | Status |
+|----|------|------|--------|
+| R-01 | Core (N1) | The `contract` test helper is part of the public library API; consider moving it behind a test-support feature. | Open |
+| R-02 | Core (N2) | `contract::verify` does not cover read errors or the buffer after a failed read; backends need their own tests (documented in `SourceBackend`). | Open, documented |
+| R-03 | Core (N5) | The `InvalidInput` branch in `MemorySource::read_range` is unreachable and untested. | Open |
+| R-04 | Core (N6) | A backend could keep a `SourceRange` and reuse it on another source; the core trusts backends (documented). | Accepted risk, documented |
+| R-05 | Core (L2) | Detection of unexplained zero-filled ranges (TRIM, wiping) is not implemented yet; required by ADR-0009 rule 9 before validators can yield `Verified`. | Open |
+| R-06 | Core (L3) | `unsafe_code = "forbid"` at workspace level conflicts with the future Windows platform layer; an FFI exception needs separate review and approval. | Open |
+| R-07 | Privacy scan | Heuristic: names, postal addresses, data in binary files and unusual path forms are not detected. | Accepted risk (P-03) |
+
 ## Closed
 
-None yet.
+| ID | Item | Resolution |
+|----|------|------------|
+| N3 | Compile-fail doctests did not pin error codes. | Pinned to E0277 and E0616 in PR #5. |
+| N4 | Contradicted unconfirmed size gave an error without guidance. | Documented and tested in PR #5. |
+| L4 | No pinned Rust version. | `rust-toolchain.toml` and `rust-version` 1.100.0 in PR #5. |
+| L5 | `SourceRange::new` was public. | Made crate-private in PR #5. |
+
