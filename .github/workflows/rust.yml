@@ -1,6 +1,5 @@
 # Rust checks: format, lint, tests, Windows build, dependency security and licenses.
-# A missing Rust workspace is reported as a failure, never as a pass, except
-# for the temporary HR-0003 bootstrap exception documented in the `gate` job.
+# A missing Rust workspace is reported as a failure, never as a pass.
 
 name: Rust
 
@@ -29,68 +28,8 @@ env:
   CARGO_DENY_SHA256: f035cdae94653ba549241b4ef9e442b35649e9f7f5c1ee462381571763a9ff8c
 
 jobs:
-  # Decides whether the Rust checks run.
-  #
-  # TEMPORARY BOOTSTRAP EXCEPTION (HR-0003). Remove this exception once the
-  # HR-0003 pull requests are merged and develop contains the Rust workspace
-  # (tracked as open review item P-07). Until then, the Rust checks are marked
-  # NOT APPLICABLE (the jobs show as skipped, never as passed) only when ALL of
-  # these hold:
-  #   - the event is a pull request into develop,
-  #   - the head branch is exactly feature/hr-0003-b-governance-ci,
-  #   - neither the head nor the target branch contains Cargo.toml.
-  # In every other case the Rust checks run and a missing workspace fails them,
-  # so an accidentally deleted workspace is never accepted silently.
-  gate:
-    name: Rust workspace gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      contents: read
-    outputs:
-      run-rust: ${{ steps.decide.outputs.run-rust }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-
-      - name: Decide
-        id: decide
-        shell: bash
-        env:
-          EVENT_NAME: ${{ github.event_name }}
-          BASE_REF: ${{ github.event.pull_request.base.ref }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_REF: ${{ github.event.pull_request.head.ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          set -euo pipefail
-          bootstrap_branch="feature/hr-0003-b-governance-ci"
-          run_rust=true
-          if [ "$EVENT_NAME" = "pull_request" ] && [ "$BASE_REF" = "develop" ] \
-             && [ "$HEAD_REF" = "$bootstrap_branch" ]; then
-            # Missing objects make git fail and the job fail (fail closed).
-            git cat-file -e "${BASE_SHA}^{commit}"
-            git cat-file -e "${HEAD_SHA}^{commit}"
-            if ! git cat-file -e "${HEAD_SHA}:Cargo.toml" 2>/dev/null \
-               && ! git cat-file -e "${BASE_SHA}:Cargo.toml" 2>/dev/null; then
-              run_rust=false
-            fi
-          fi
-          echo "run-rust=$run_rust" >> "$GITHUB_OUTPUT"
-          if [ "$run_rust" = true ]; then
-            echo "Rust checks are required for this run." | tee -a "$GITHUB_STEP_SUMMARY"
-          else
-            msg="Rust checks: NOT APPLICABLE (skipped, not passed). HR-0003 bootstrap exception: no Rust workspace on this branch or on develop yet. Combined validation with the workspace is still required."
-            echo "::notice title=Rust checks not applicable::$msg"
-            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-          fi
-
   linux:
     name: fmt, clippy, test (Linux)
-    needs: gate
-    if: needs.gate.outputs.run-rust == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -138,8 +77,6 @@ jobs:
 
   windows:
     name: clippy, build, test (Windows)
-    needs: gate
-    if: needs.gate.outputs.run-rust == 'true'
     runs-on: windows-latest
     timeout-minutes: 45
     permissions:
@@ -187,8 +124,6 @@ jobs:
 
   dependencies:
     name: dependency security and licenses (cargo-deny)
-    needs: gate
-    if: needs.gate.outputs.run-rust == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
