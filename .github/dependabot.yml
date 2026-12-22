@@ -1,0 +1,12 @@
+# Keeps SHA-pinned GitHub Actions up to date. Monthly to limit PR noise.
+# Cargo updates are not enabled here; Cargo.toml and Cargo.lock are owned by
+# the Rust workspace task.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    target-branch: develop
+    commit-message:
+      prefix: ci
