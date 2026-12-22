@@ -52,19 +52,12 @@ See [ADR-0014](../adr/0014-public-repository.md) and the
 
 ## Process
 
-**P-05 is done.** All Rust jobs and `cargo-deny` ran and passed on `develop` at
-`1faf28a9` ([run 51107096982](https://github.com/Protkan1/HardRecovery/actions/runs/51107096982)),
-after the combined run on pull request #6. This note replaces the status in the
-table; the row moves to "Closed" after pull request #7, which changes the
-neighbouring row, is merged.
-
 | ID | Item | Status |
 |----|------|--------|
 | P-01 | Branch protection is available now that the repository is public, but not enabled; review and merge rules are enforced by process only. | Open, see S-03 |
 | P-02 | The research documents use older result state names; ADR-0009 is authoritative. | Informational |
 | P-03 | The privacy scan is a heuristic. It cannot find every kind of personal data (for example names, addresses or data in binary files); human review remains required. | Accepted risk |
 | P-04 | Pinned checksums for gitleaks and cargo-deny were taken from the same GitHub release as the binaries. They detect corruption and later replacement, not a compromised release. | Accepted risk |
-| P-05 | `.github/deny.toml` and the Rust workflow have not yet run against a real workspace; they must be verified in the combined CI run. | Open |
 | P-06 | MVP scope beyond ADR-0006/0010 (fragmented carving, EFS, RAID, other OS disk access, roadmap order) and the versioned Engine API with progress and cancellation are proposals, marked as such in `PROJECT_CONTEXT.md`, until recorded as accepted ADRs. | Open, developer confirmation |
 
 ## Review follow-ups
@@ -88,6 +81,7 @@ block the work named in their status.
 
 | ID | Item | Resolution |
 |----|------|------------|
+| P-05 | `.github/deny.toml` and the Rust workflow had not run against a real workspace. | All Rust jobs and `cargo-deny` ran and passed on `develop` at `1faf28a9` ([run 51107096982](https://github.com/Protkan1/HardRecovery/actions/runs/51107096982)). |
 | P-07 | Temporary CI bootstrap exception (`gate` job) that skipped the Rust checks for the HR-0003 governance PR. | Removed after PR #4 and PR #5 were merged; all Rust jobs now always run. |
 | N3 | Compile-fail doctests did not pin error codes. | Pinned to E0277 and E0616 in PR #5. |
 | N4 | Contradicted unconfirmed size gave an error without guidance. | Documented and tested in PR #5. |

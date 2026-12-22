@@ -33,7 +33,7 @@ documentation first. No agent has changed a setting.
 | 1 | Secret scanning and push protection | Done | - |
 | 2 | Private vulnerability reporting | Done | - |
 | 3 | Remove Vercel access | Done | - |
-| 4 | Branch ruleset for `main` and `develop` | Next | Pull request #7 merged |
+| 4 | Branch ruleset for `main` and `develop` | Next | - (pull request #7 is merged) |
 | 5 | Restrict GitHub Actions | Next | - |
 | 6 | Dependabot alerts | Next | - |
 | 7a | Exposure audit (S-01) | **Now** | - |
@@ -93,10 +93,10 @@ an avoidable risk.
 
 ## Step 4: Branch ruleset
 
-Do this after pull request #7 is merged. GitHub counts a skipped job as passed
-for required checks, so the temporary CI gate that can skip the Rust jobs must
-be gone first. Do not require the `Rust workspace gate` check; it no longer
-exists after that merge.
+The temporary CI gate that could skip the Rust jobs was removed with pull
+request #7. This matters because GitHub counts a skipped job as passed for
+required checks. Do not require the old `Rust workspace gate` check; it no
+longer exists.
 
 ```
 gh api -X POST repos/{owner}/{repo}/rulesets --input - <<'JSON'
