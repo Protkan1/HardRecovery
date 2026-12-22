@@ -20,7 +20,7 @@ product release**:
 - no version number, tag, GitHub release, binary or announcement;
 - `README.md` keeps stating that there is no usable software and no release;
 - it does not satisfy or replace the conditions for a first release: the
-  security audit (S-01), the licensor decision (L-01) and explicit approval
+  audits (S-01, S-07, S-08), the licensor decision (L-01) and explicit approval
   from all human developers (immutable rule 4).
 
 ## Conditions before opening the pull request
@@ -29,7 +29,9 @@ product release**:
    merged into `develop`.
 2. All CI jobs ran and passed on the resulting `develop` commit.
 3. The documents on `develop` describe the current state correctly.
-4. The developers have assigned the synchronisation as its own task.
+4. The exposure audit (S-01) is completed, with no open Critical or High
+   finding.
+5. The developers have assigned the synchronisation as its own task.
 
 ## Steps
 
@@ -41,7 +43,7 @@ product release**:
    names the `develop` SHA, its tree hash and this plan.
 3. Claude A and Claude C review it as a critical change, because it brings the
    immutable rules, ADRs, `LICENSE` and CI to `main`. If Claude C has left, the
-   fallback in ADR-0015 applies.
+   rules for missing reviewers in ADR-0015 apply.
 4. All human developers approve the exact SHA personally (ADR-0015). Approvals
    for pull requests #7 and #8 do not count for this one.
 5. The developers authorise Claude B to merge this pull request at this SHA.
@@ -60,5 +62,9 @@ example a revert. No force push and no history rewriting.
 
 ## Afterwards
 
+After the first synchronisation, `main` contains a merge commit that `develop`
+does not have. For a later one, merge `main` into the synchronisation branch
+first, so that CI runs on the combined state.
+
 Repeat this only when the developers ask for it. Real releases follow the
-release conditions and get their own task.
+conditions in [ADR-0014](../adr/0014-public-repository.md).

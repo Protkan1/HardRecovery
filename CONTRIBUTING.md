@@ -12,7 +12,7 @@ problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
 
 | Branch      | Purpose                                              |
 |-------------|------------------------------------------------------|
-| `main`      | Stable, release-ready code. Protected by process.    |
+| `main`      | Stable, approved state; not automatically a release.  |
 | `develop`   | Integration branch for ongoing work.                 |
 | `feature/*` | New features, created from `develop`.                |
 | `fix/*`     | Bug fixes, created from `develop`.                   |
@@ -62,6 +62,8 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
   separate pull request approved by the developers
   ([plan](docs/architecture/main-sync-plan.md)).
 - Every pull request into `main` needs at least one approving review.
+- What counts as an official product release, and its conditions, is defined in
+  [ADR-0014](docs/adr/0014-public-repository.md).
 - The description must state what changed, why, how it was tested, and the
   related task id.
 - Pull requests must not include secrets, personal data, disk images or
@@ -83,7 +85,10 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
    | Claude C | Claude B | Claude A |
 
    Critical changes are defined in
-   [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md).
+   [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md). Claude C takes
+   part temporarily. After it leaves, or when agents are authors or
+   unavailable, human developers take the missing places as defined there. The
+   description names all authors.
 4. No agent treats its own pull request as independently approved, and
    reviewers do not push to the author's branch.
 5. Review reports are written in Turkish for ChatGPT's second review.
@@ -102,6 +107,15 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
 11. Failed, skipped or unverifiable checks are never reported as passed.
 12. Agents never bypass or change rulesets, branch protection, required checks
     or push protection.
+13. A pull request with an open Critical or High finding is never merged, and
+    the immutable rules have no exceptions. Nobody can waive this.
+14. All CI jobs must have passed on the pull request combined with the current
+    target branch. If the target has moved, update the branch by merging the
+    target into it; the new SHA needs review and approval.
+15. Code for physical disk access or output writing needs a disk safety audit
+    before it is merged into `develop`.
+16. ChatGPT can review directly on GitHub. This is an additional review, not a
+    human approval.
 
 Branch protection is not enabled yet, so these rules are enforced by process.
 The planned settings are in the

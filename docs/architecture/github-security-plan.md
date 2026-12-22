@@ -36,7 +36,9 @@ documentation first. No agent has changed a setting.
 | 4 | Branch ruleset for `main` and `develop` | Next | Pull request #7 merged |
 | 5 | Restrict GitHub Actions | Next | - |
 | 6 | Dependabot alerts | Next | - |
-| 7 | Security and privacy audit | Before the first release | Steps 1 to 6 and 8 |
+| 7a | Exposure audit (S-01) | **Now** | - |
+| 7b | Disk safety audit (S-07) | Before physical disk or output code is merged into `develop` | - |
+| 7c | Release audit (S-08) | Before the first official product release | All other steps |
 | 8 | Agent access without administrator rights | Next | Developer decision |
 
 ## Step 1: Secret scanning and push protection
@@ -55,7 +57,9 @@ JSON
   review the alerts under *Security > Secret scanning*.
 - **If an alert appears:** revoke the secret first. Do not rewrite history
   without approval (immutable rule 12).
-- **Rule:** nobody bypasses push protection without developer approval.
+- **Rule:** push protection is never bypassed, by agents or humans (ADR-0015).
+  For a false positive, change the content (for example split a synthetic test
+  value) or stop until the developers have looked at it.
 - **Limits:** it does not find personal data. The existing gitleaks and privacy
   scans stay.
 
@@ -114,7 +118,7 @@ gh api -X POST repos/{owner}/{repo}/rulesets --input - <<'JSON'
       "required_review_thread_resolution": true,
       "allowed_merge_methods": ["merge"]}},
     {"type": "required_status_checks", "parameters": {
-      "strict_required_status_checks_policy": false,
+      "strict_required_status_checks_policy": true,
       "required_status_checks": [
         {"context": "fmt, clippy, test (Linux)", "integration_id": 15368},
         {"context": "clippy, build, test (Windows)", "integration_id": 15368},
@@ -139,10 +143,11 @@ JSON
   account, so separate agent access (step 8) matters.
 - **Renamed jobs:** if a CI job is renamed, update the ruleset at the same
   time, or merges are blocked.
-- **Not strict on purpose:** requiring branches to be up to date would change
-  the SHA and void approvals each time another pull request is merged. Instead,
-  interdependent pull requests get a combined validation, and CI on `develop`
-  is checked after each merge.
+- **Combined CI is required** (`strict_required_status_checks_policy`): the
+  branch must contain the current target branch, and all checks must have passed
+  on that state. If another pull request is merged first, the author merges the
+  target branch into the branch. The new SHA needs CI, reviews and approvals
+  again, so collect approvals only when the merge order is settled.
 - **Later:** `CODEOWNERS` can request the right developer automatically, once
   the developers agree which accounts own which paths.
 - **Verify:** `gh api repos/{owner}/{repo}/rules/branches/develop` and the same
@@ -178,22 +183,48 @@ gh api -X PUT repos/{owner}/{repo}/vulnerability-alerts
 - Automatic security update pull requests stay off until an owner for reviewing
   them is agreed. `cargo-deny` already checks advisories in CI.
 
-## Step 7: Security and privacy audit
+## Step 7: Audits
 
-Closes S-01. It is done by someone who did not write the audited part, and the
-report names the audited SHA. Minimum scope:
+**None of these audits has been done.** An audit is done by someone who is not
+an author of the audited part. The report names the date, the audited SHA or
+scope, the method and all findings with severity. Critical and High findings
+must be fixed; only lower ones may be accepted in writing by all human
+developers. Details of unfixed vulnerabilities and personal data found are
+reported privately, never in the public repository.
 
-- [ ] Full history, all branches, pull request texts, comments and CI logs
-      checked by a human for secrets and personal data
+### 7a: Exposure audit (S-01), required now
+
+- [ ] Full history of all branches, including commits that are no longer on a
+      branch but still reachable through pull requests, checked by a human for
+      secrets and personal data
+- [ ] Titles, descriptions, comments and edit histories of all pull requests
+      and issues
+- [ ] Logs, annotations and artifacts of all CI runs
 - [ ] Commit identities of all contributors
-- [ ] Access list: collaborators, roles, apps, deploy keys, webhooks, tokens;
-      two-factor authentication confirmed by each developer
+- [ ] Access: collaborators and roles, GitHub Apps, deploy keys, webhooks,
+      tokens and Actions secrets; two-factor authentication confirmed by each
+      developer
 - [ ] CI workflows: permissions, pinning, behaviour for fork pull requests
-- [ ] Source disk is never written; output disk check fails closed
+
+The automated scans are input for this audit, not a replacement.
+
+### 7b: Disk safety audit (S-07)
+
+- [ ] The source disk cannot be written (ADR-0003, ADR-0008)
+- [ ] Output goes only through `OutputSink` to a different physical disk;
+      ambiguous mappings are refused (ADR-0004, ADR-0005)
+- [ ] The running system disk is refused (ADR-0006)
+- [ ] Least privilege and elevation (ADR-0007)
+- [ ] Error paths fail closed; tests use only synthetic data
+
+### 7c: Release audit (S-08)
+
+- [ ] 7a repeated for everything added since
+- [ ] 7b valid for the release commit
 - [ ] Parsers tested against damaged and hostile input
+- [ ] Privacy and offline behaviour (ADR-0011)
 - [ ] Dependencies, advisories and licenses
 - [ ] License holder, `Required Notice` and contribution terms (L-01, L-02)
-- [ ] Findings fixed or accepted in writing by all human developers
 
 ## Step 8: Agent access without administrator rights
 

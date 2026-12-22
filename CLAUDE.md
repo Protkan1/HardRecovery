@@ -8,11 +8,13 @@ and the relevant ADRs. This file and the accepted ADRs are authoritative; if
 
 ## Team
 
-- Three human developers and three Claude agents (Claude A, Claude B and
-  Claude C). Roles, file ownership and cross-review are defined in
+- Three human developers and three Claude agents (Claude A, Claude B and,
+  temporarily, Claude C). Roles, file ownership and cross-review are defined in
   [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md).
 - Claude is the highest technical decision authority on the project.
-- ChatGPT handles task coordination and usage-limit optimization.
+- ChatGPT handles task coordination and usage-limit optimization, and can carry
+  out technical reviews directly on GitHub. Its review is never a human
+  approval.
 - Tasks are identified as `HR-XXXX` (for example `HR-0001`).
 
 ## Immutable project rules
@@ -20,7 +22,8 @@ and the relevant ADRs. This file and the accepted ADRs are authoritative; if
 Rules 3, 4 and 8 were changed by a developer decision
 ([ADR-0014](docs/adr/0014-public-repository.md),
 [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md)). Agents never
-change these rules on their own.
+change these rules on their own. **No task, approval or urgent situation can
+grant an exception to them.**
 
 1. No private or personal information may appear in source code, commit
    messages, documentation, tests or logs.
@@ -30,8 +33,10 @@ change these rules on their own.
    pushed or posted to it (branches, commits, pull requests, comments, CI
    logs) is public at once and must be treated as impossible to take back.
 4. The security audit that was required before going public has **not** been
-   done. It stays mandatory: no release is published before the audit is
-   completed **and** all human developers have explicitly approved.
+   done. The audit of the repository history, pull request texts, CI logs and
+   access is required **now**. No official product release is made before all
+   audits in [ADR-0014](docs/adr/0014-public-repository.md) are completed
+   **and** all human developers have explicitly approved.
 5. The recovery engine must never write to the source disk. All access to the
    source disk is read-only.
 6. Recovered files must be saved to a different physical disk than the source
@@ -71,7 +76,8 @@ developers have not provided.
 3. Every pull request is reviewed by an agent that did not write any part of
    it, following the review matrix in
    [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md). Critical
-   changes need both other agents.
+   changes need two independent reviewers. If agents are missing or are
+   authors themselves, human developers take their place.
 4. No agent treats its own pull request as independently approved. This
    includes Claude B, which also merges.
 5. Review reports are written in Turkish for ChatGPT's second review.
@@ -90,6 +96,12 @@ developers have not provided.
    new commits need a new review, approval and authorisation.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
+12. A pull request with an open Critical or High finding is never merged;
+    nobody can waive this.
+13. All CI jobs must have passed on the pull request combined with the current
+    target branch.
+14. Physical disk access and output writing code needs a disk safety audit
+    before it is merged into `develop` (ADR-0015).
 
 ## Working rules for agents
 

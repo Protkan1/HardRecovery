@@ -9,9 +9,11 @@ personal information. Security and privacy are core requirements.
   ([ADR-0014](docs/adr/0014-public-repository.md)). Everything pushed or posted
   is public at once and must be treated as impossible to take back, even if it
   is deleted later.
-- The security audit required by the project rules has **not** been done. No
-  release is published before it is completed and all human developers have
-  explicitly approved.
+- **No security audit has been done.** The audit of the repository history, pull
+  request texts, CI logs and access is required now. Code for physical disk
+  access and output writing is audited before it enters `develop`, and the whole
+  product before the first official release, which also needs approval from all
+  human developers.
 - Never commit tokens, API keys, passwords, certificates or private keys.
 - Never commit personal file paths, usernames, machine names or email
   addresses in code, tests, logs or documentation.
@@ -54,8 +56,9 @@ See the [architecture decision records](docs/adr/README.md) for details.
 - The personal data scan fails closed on errors. It is a heuristic: it cannot
   guarantee that all personal data is found, so human review remains
   required.
-- GitHub secret scanning and push protection are enabled. Nobody bypasses push
-  protection without developer approval, and agents never do.
+- GitHub secret scanning and push protection are enabled. Push protection
+  is never bypassed. If it reports a false positive, the content is changed or
+  the work stops until the developers have looked at it.
 - Rust dependencies are checked with `cargo-deny` for security advisories,
   licenses and sources.
 - CI workflows run with read-only permissions, pin third-party actions to a

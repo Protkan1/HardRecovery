@@ -46,15 +46,17 @@ Details and reasons are in the [Architecture Decision Records](docs/adr/README.m
 ## Current status
 
 The project is in **early development**. There is no usable recovery software
-yet and no release. The security audit required before the first release has
-not been done.
+yet and no release. No security audit has been done yet; the audit of the public
+repository is required now, further audits before the first official release
+([ADR-0014](docs/adr/0014-public-repository.md)).
 
 - [x] Repository and governance documents
 - [x] Language and architecture research
 - [x] Core architecture decisions (ADRs)
 - [x] CI pipeline definition
 - [x] Rust workspace and read-only core foundation
-- [ ] Security audit and first release approval
+- [ ] Exposure audit of the public repository
+- [ ] Release audit and approval of the first official release
 - [ ] Recovery engine prototype (MVP)
 - [ ] GUI
 

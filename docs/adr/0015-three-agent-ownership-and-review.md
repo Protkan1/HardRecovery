@@ -8,6 +8,7 @@
 ## Context
 
 The team now has three human developers and three Claude agents (A, B and C).
+Claude C takes part temporarily.
 The earlier rules assumed two agents who review each other. With three, file
 conflicts are more likely and it must be clear who reviews whom.
 
@@ -59,21 +60,65 @@ A change is **critical**, and needs both reviewers, if it touches:
 - how recovery outcomes are derived (ADR-0009);
 - privacy and offline behaviour (ADR-0011): network access, telemetry, update
   checks, crash reports, and what logs, reports or temporary files contain;
+- parsers and any other code that interprets untrusted disk data (partition
+  tables, file systems, file formats, image containers);
 - `unsafe` code, elevation or communication between processes;
+- new or updated dependencies, including `Cargo.lock` changes that add or
+  update a package;
+- lint settings, build profiles and the toolchain (`[workspace.lints]`,
+  `[profile.*]`, `rust-toolchain.toml`), and `allow` or `expect` attributes
+  that relax a lint;
 - CI workflows, security or privacy scanning, or `.github/deny.toml`;
 - the immutable rules, `LICENSE` or an ADR.
 
 Rules for reviews:
 
-1. A reviewer must not have written any part of the pull request. If the
-   primary reviewer has, the second reviewer takes over.
+1. A reviewer must not be an author of the pull request (see "Several authors
+   or missing reviewers").
 2. A review names the exact commit SHA and the severity of each finding. A new
    commit needs a new review.
-3. Critical and High findings block the merge until they are fixed or the
-   developers decide otherwise in writing.
-4. Reviewers report; the author fixes.
-5. ChatGPT coordinates the second review of reports. It does not replace the
-   agent review or developer approval.
+3. **A pull request with an open Critical or High finding is never merged.**
+   Nobody can waive this, including the developers. A finding is closed only by
+   a fix that an independent reviewer has checked at the new SHA, or when an
+   independent reviewer shows with recorded technical reasons that it is wrong
+   or rated too high. The author cannot close it or lower its severity.
+4. **The immutable rules have no exceptions.** A task, approval or urgent
+   situation cannot suspend them. They change only through a reviewed pull
+   request approved by every human developer, and the old rule applies until
+   that is merged.
+5. Reviewers report; the author fixes.
+6. ChatGPT can read the repository on GitHub and carries out technical reviews
+   there directly, in addition to coordinating reviews. Its review names the
+   exact SHA and is recorded on the pull request. It is an additional review: it
+   does not replace the reviewers above and is never a human approval.
+
+### Several authors or missing reviewers
+
+Everyone who wrote part of a change is an author, also if someone else
+committed it. The pull request description names all authors.
+
+| Authors among the active agents | Primary reviewer | Second reviewer (critical changes) |
+|---------------------------------|------------------|------------------------------------|
+| One | See the matrix | See the matrix |
+| Several, one agent did not take part | That agent | A human developer |
+| All | A human developer | Another human developer |
+
+1. A human reviewer is not an author, reads the diff and records a technical
+   review with the SHA and findings. This is separate from the approval,
+   although the same person may do both.
+2. If an agent is unavailable, a human developer takes its place.
+3. If not enough independent reviewers exist, the change is split into parts
+   with separate authors, or it waits. Requirements are never lowered.
+
+### Audit before disk access and output code
+
+Code that accesses physical disks (opening, reading, identification, commands,
+elevation) or writes recovery output is merged into `develop` only after a
+**disk safety audit** (S-07) of the exact pull request SHA. The audit is done by
+someone who is not an author, covers ADR-0003 to ADR-0008, uses only synthetic
+images and data, and is recorded on the pull request. It is needed again for
+every later change to this code. Critical and High findings block the merge as
+above. The normal reviews and approvals are still required.
 
 ### Human approval
 
@@ -123,25 +168,28 @@ Rules for reviews:
   developers have named explicitly.
 - For its own pull requests, Claude B needs the review of Claude A (and
   Claude C if critical) recorded on the pull request before merging.
-- Before merging, Claude B checks that the required human approvals exist for
-  the exact SHA. They are not replaced by agent reviews.
+- Before merging, Claude B checks that the required reviews and human approvals
+  exist for the exact SHA and that no Critical or High finding is open.
+- All CI jobs must have run and passed on the pull request combined with the
+  **current** target branch. If the target has moved, the author updates the
+  branch by merging the target into it. CI, reviews and approvals are then
+  needed for the new SHA; reviewers may limit themselves to what the update
+  changed.
 
 ### When Claude C leaves
 
-Claude C takes part temporarily. The developers announce the end; from then on:
+The developers announce the end of Claude C's participation. From then on:
 
 | Author | Primary reviewer | Second reviewer (critical changes) |
 |--------|------------------|------------------------------------|
 | Claude A | Claude B | A human developer |
 | Claude B | Claude A | A human developer |
+| Claude A and Claude B | A human developer | Another human developer |
 
-1. Critical changes still need two reviewers. The human reviewer did not write
-   any part of the change, reads the diff and records a technical review with
-   the SHA. This review is separate from the approval, although the same person
-   may do both.
-2. If the only other agent wrote part of a change, a human developer does the
-   primary review. If no independent reviewer is available, the change waits.
-   Requirements are never lowered to save time.
+1. The number of reviews does not change. The rules in "Several authors or
+   missing reviewers" apply.
+2. Claude A and Claude B review each other. Neither reviews its own work,
+   including work it took over from Claude C and then changed.
 3. Before leaving, Claude C finishes or hands over its open work: branches,
    pull requests, open findings and files. The developers name the new owner
    of `apps/**` and `tests/**`; until then these paths have no owner and are

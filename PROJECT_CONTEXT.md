@@ -9,7 +9,7 @@ This file is the concise shared reference for Claude A, Claude B, Claude C and t
 - Rust recovery engine; Tauri GUI later (ADR-0001).
 - *Proposal, not yet an accepted ADR:* GUI and CLI separated from the engine through a versioned Engine API with progress and cancellation (see `docs/research/system-architecture.md`).
 - Modular, OS-independent core; platform abstraction layer for OS-specific operations.
-- Repository: public by developer decision (ADR-0014). The security/privacy audit has not been done; it and approval from all human developers are required before the first release.
+- Repository: public by developer decision (ADR-0014). No security audit has been done. The exposure audit (history, PR texts, CI logs, access) is required now; the disk safety audit before physical-disk or output code enters `develop`; the release audit and approval from all human developers before the first official product release, as defined in ADR-0014.
 - License: PolyForm Noncommercial 1.0.0 (`PolyForm-Noncommercial-1.0.0`), source-available, not OSI open source. Third-party commercial use is restricted according to the actual license, including its exceptions. Do not alter the official text.
 - Free, unlimited recovery; no ads, paid features, subscriptions of any kind, telemetry, covert tracking or mandatory internet access.
 - Voluntary support through Buy Me a Coffee; no GitHub Sponsors. Do not invent a donation URL or create accounts without authorization.
@@ -20,7 +20,7 @@ This file is the concise shared reference for Claude A, Claude B, Claude C and t
 1. No private or sensitive personal data in source, docs, tests, logs, commit messages or repository metadata. Use privacy-preserving commit identities; never print secrets.
 2. No credentials, tokens, private keys, personal paths or real user data in the repository.
 3. The repository is public. Treat everything pushed or posted (branches, commits, PRs, comments, CI logs) as public at once and irrevocable.
-4. The security/privacy audit is still outstanding. No release before it is completed and all human developers have explicitly approved.
+4. The security audit is still outstanding; the exposure audit is required now. No official product release before all audits in ADR-0014 are completed and all human developers have explicitly approved.
 5. Never write to the source disk. Source access is read-only. Application read-only access does not prevent OS or other processes from writing.
 6. Recovered output must go to a different physical disk. Refuse overlapping or ambiguous physical-disk mappings; no bypass. Recheck before write batches.
 7. Use only synthetic data and controlled test images. Prefer generating images during tests; do not commit real disk images or recovered files.
@@ -68,10 +68,11 @@ File repair and BitLocker are outside the initial MVP (ADR-0010). *Proposed, not
 
 ## 5. Agent collaboration and PR procedure
 
-- Team: three human developers and Claude A, B and C. Default roles (ADR-0015): Claude A owns the recovery engine, platform layer and Cargo workspace; Claude B owns governance, CI, architecture documents and authorized merges; Claude C owns the applications (CLI, engine service, GUI) and the cross-component tests. Task-specific file ownership overrides these defaults.
+- Team: three human developers and Claude A, B and, temporarily, C. Default roles (ADR-0015): Claude A owns the recovery engine, platform layer and Cargo workspace; Claude B owns governance, CI, architecture documents and authorized merges; Claude C owns the applications (CLI, engine service, GUI) and the cross-component tests. Task-specific file ownership overrides these defaults.
 - All agents read the current repository rules and relevant ADRs, fetch current `develop`, verify the expected base and work only on assigned files. If task context is missing, report the blocker rather than guess.
 - `main` is stable; `develop` is integration. Each task gets a scoped branch and PR targeting `develop` unless explicitly instructed otherwise.
-- No agent self-approves its PR or edits another agent's branch. Review matrix (ADR-0015): A's PRs are reviewed by B, B's by A, C's by B; critical changes need both other agents. ChatGPT coordinates secondary review using sanitized reports/diffs. If Claude C leaves, a human developer becomes the second reviewer for critical changes.
+- No agent self-approves its PR or edits another agent's branch. Review matrix (ADR-0015): A's PRs are reviewed by B, B's by A, C's by B; critical changes need two independent reviewers. When Claude C leaves, or agents are authors or unavailable, human developers take the missing places; its files and open work are handed over first. ChatGPT coordinates and can review directly on GitHub; its review is additional and never a human approval.
+- Open Critical or High findings always block a merge; nobody can waive them, and immutable rules have no exceptions. CI must pass on the combination with the current target branch.
 - Only human developers approve, personally on GitHub and for the exact SHA; agents never approve for them. Immutable rules, ADRs and `LICENSE` need approval from every human developer before merge.
 - Claude B alone carries out authorized merges in this workflow. Authorization is limited to named PRs and reviewed SHAs; changed commits require renewed review.
 - Validate combined changes before merging interdependent PRs, then rerun checks against updated `develop`. Never merge failed/unrun required checks as if they passed. If an exceptional bootstrap sequence is needed, obtain explicit authorization and document it.
