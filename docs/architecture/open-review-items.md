@@ -24,25 +24,40 @@ on synthetic disk images before code relies on it.
 
 | ID | Item | Status |
 |----|------|--------|
-| L-01 | **Licensor and copyright holder(s)** are not stated, and no `Required Notice:` line exists. The developers must decide who the licensor is. Nothing has been invented. | Open, blocks release |
-| L-02 | **Contributions:** how contributions from several people are licensed to the licensor (for example a contributor license agreement or assignment). | Open, legal review |
+| L-01 | **PRIORITY. Licensor and copyright holder(s)** are not stated, and no `Required Notice:` line exists. The source is already public under a license without a named licensor, so nobody can be asked for a commercial license and the notice cannot be passed on. All three developers must decide who the licensor is. Nothing has been invented. | **Open, top priority**; blocks release |
+| L-02 | **Contributions:** how contributions from several people are licensed to the licensor (for example a contributor license agreement or assignment). Now covers three developers and possible outside contributors. | Open, decide together with L-01; outside pull requests are not merged until then |
 | L-03 | **exFAT patents:** Microsoft publishes the exFAT specification but runs a patent licensing program. Assess whether a noncommercial, free distribution needs a license. | Open, legal review before release |
-| L-04 | **Transitive dependency licenses** were not audited in the research. `cargo-deny` in CI covers this once the Rust workspace exists. | Open until CI passes on the workspace |
+| L-04 | **Transitive dependency licenses** were not audited in the research. `cargo-deny` checks them in CI. It ran and passed on `develop` at `1faf28a9` ([run 51107096982](https://github.com/Protkan1/HardRecovery/actions/runs/51107096982)), where the workspace had **no external dependencies**. | CI check verified; each new dependency is a critical change and must pass it |
 | L-05 | **Proposed crates** from the research (`ntfs`, `mft`, `gpt`, `mbrman`, `fatfs`, `exfat`) need evaluation for maintenance status, damage tolerance and write support before use. | Open |
 | L-06 | **Tauri front-end (JavaScript) dependencies** need a license check equivalent to `cargo-deny`. | Open until the GUI exists |
 | L-07 | **Commercial use wording:** confirm that the README summary of PolyForm Noncommercial matches the developers' intent, for example for paid recovery services and company use. | Open, developer review |
 | L-08 | This project documentation is not legal advice. A legal review is recommended before the first public release. | Open |
 | L-09 | **Revenue sharing** between the developers (for example voluntary support income) and related legal obligations are unresolved. | Open, developer decision |
 
+## Public repository
+
+See [ADR-0014](../adr/0014-public-repository.md) and the
+[GitHub security plan](github-security-plan.md).
+
+| ID | Item | Status |
+|----|------|--------|
+| S-01 | **Exposure audit** of repository history, pull request texts, CI logs and access. It was required before going public and has not been done. Scope: security plan, step 7a. | **Open, required now**; blocks the `main` synchronisation, physical disk and output code, and release |
+| S-02 | The decision to go public was given as a joint developer decision in the task instructions. **Individual approvals** of the three developers are not recorded in the repository. | Open, each developer records approval in a pull request comment |
+| S-03 | Branch protection, the GitHub Actions restrictions and Dependabot alerts are **not enabled**. Secret scanning, push protection and private vulnerability reporting were enabled by the developers on 2026-12-22. | Partly done; the rest needs authorisation |
+| S-04 | The **Vercel** GitHub App had broad write access to the repository without being used. A developer reported that its access was removed on 2026-12-22. | Done. Checked on 2026-12-22: commit `841e9e1c`, pushed after the removal, got no `vercel` check suite, unlike every earlier commit checked |
+| S-05 | **Agent access:** Claude B works through an account with administrator rights. ADR-0015 asks for access without them where possible. | Open, developer decision; plan step 8 |
+| S-06 | `main` still shows outdated information (private repository, two agents, no license). | Open, see the [main synchronisation plan](main-sync-plan.md) |
+| S-07 | **Disk safety audit** of code that accesses physical disks or writes output. Scope: security plan, step 7b. | Open, blocks merging that code into `develop` |
+| S-08 | **Release audit** of the whole product. Scope: security plan, step 7c. | Open, blocks the first official product release |
+
 ## Process
 
 | ID | Item | Status |
 |----|------|--------|
-| P-01 | Branch protection is not available on the current GitHub plan; review and merge rules are enforced by process only. | Accepted risk |
+| P-01 | Branch protection is available now that the repository is public, but not enabled; review and merge rules are enforced by process only. | Open, see S-03 |
 | P-02 | The research documents use older result state names; ADR-0009 is authoritative. | Informational |
 | P-03 | The privacy scan is a heuristic. It cannot find every kind of personal data (for example names, addresses or data in binary files); human review remains required. | Accepted risk |
 | P-04 | Pinned checksums for gitleaks and cargo-deny were taken from the same GitHub release as the binaries. They detect corruption and later replacement, not a compromised release. | Accepted risk |
-| P-05 | `.github/deny.toml` and the Rust workflow have not yet run against a real workspace; they must be verified in the combined CI run. | Open |
 | P-06 | MVP scope beyond ADR-0006/0010 (fragmented carving, EFS, RAID, other OS disk access, roadmap order) and the versioned Engine API with progress and cancellation are proposals, marked as such in `PROJECT_CONTEXT.md`, until recorded as accepted ADRs. | Open, developer confirmation |
 
 ## Review follow-ups
@@ -66,6 +81,7 @@ block the work named in their status.
 
 | ID | Item | Resolution |
 |----|------|------------|
+| P-05 | `.github/deny.toml` and the Rust workflow had not run against a real workspace. | All Rust jobs and `cargo-deny` ran and passed on `develop` at `1faf28a9` ([run 51107096982](https://github.com/Protkan1/HardRecovery/actions/runs/51107096982)). |
 | P-07 | Temporary CI bootstrap exception (`gate` job) that skipped the Rust checks for the HR-0003 governance PR. | Removed after PR #4 and PR #5 were merged; all Rust jobs now always run. |
 | N3 | Compile-fail doctests did not pin error codes. | Pinned to E0277 and E0616 in PR #5. |
 | N4 | Contradicted unconfirmed size gave an error without guidance. | Documented and tested in PR #5. |

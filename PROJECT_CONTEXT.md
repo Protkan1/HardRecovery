@@ -1,6 +1,6 @@
 # HardRecovery — Shared Project Context
 
-This file is the concise shared reference for Claude A, Claude B and human developers. Read it at the start of each task together with `CLAUDE.md` and the relevant ADRs. It does not grant permission to install tools, merge PRs or modify files outside a task's scope.
+This file is the concise shared reference for Claude A, Claude B, Claude C and the human developers. Read it at the start of each task together with `CLAUDE.md` and the relevant ADRs. It does not grant permission to install tools, merge PRs or modify files outside a task's scope.
 
 ## 1. Product and approved decisions
 
@@ -9,18 +9,18 @@ This file is the concise shared reference for Claude A, Claude B and human devel
 - Rust recovery engine; Tauri GUI later (ADR-0001).
 - *Proposal, not yet an accepted ADR:* GUI and CLI separated from the engine through a versioned Engine API with progress and cancellation (see `docs/research/system-architecture.md`).
 - Modular, OS-independent core; platform abstraction layer for OS-specific operations.
-- Repository: private during development, public only after a security/privacy audit and approval from both human developers.
+- Repository: public by developer decision (ADR-0014). No security audit has been done. The exposure audit (history, PR texts, CI logs, access) is required now; the disk safety audit before physical-disk or output code enters `develop`; the release audit and approval from all human developers before the first official product release, as defined in ADR-0014.
 - License: PolyForm Noncommercial 1.0.0 (`PolyForm-Noncommercial-1.0.0`), source-available, not OSI open source. Third-party commercial use is restricted according to the actual license, including its exceptions. Do not alter the official text.
 - Free, unlimited recovery; no ads, paid features, subscriptions of any kind, telemetry, covert tracking or mandatory internet access.
 - Voluntary support through Buy Me a Coffee; no GitHub Sponsors. Do not invent a donation URL or create accounts without authorization.
-- **Open items:** copyright/licensor identity, Required Notice, contribution licensing, revenue sharing and applicable legal obligations remain unresolved (`docs/architecture/open-review-items.md`, L-01, L-02, L-09). Do not invent ownership or expose personal information. Resolve before public release.
+- **Open items:** copyright/licensor identity, Required Notice, contribution licensing, revenue sharing and applicable legal obligations remain unresolved (`docs/architecture/open-review-items.md`, L-01, L-02, L-09). Do not invent ownership or expose personal information. L-01 has top priority because the source is already public; resolve all of them before the first release.
 
 ## 2. Non-negotiable rules
 
 1. No private or sensitive personal data in source, docs, tests, logs, commit messages or repository metadata. Use privacy-preserving commit identities; never print secrets.
 2. No credentials, tokens, private keys, personal paths or real user data in the repository.
-3. Keep the repository private during development.
-4. Public release requires a privacy/security audit and explicit approval from both developers.
+3. The repository is public. Treat everything pushed or posted (branches, commits, PRs, comments, CI logs) as public at once and irrevocable.
+4. The security audit is still outstanding; the exposure audit is required now. No official product release before all audits in ADR-0014 are completed and all human developers have explicitly approved.
 5. Never write to the source disk. Source access is read-only. Application read-only access does not prevent OS or other processes from writing.
 6. Recovered output must go to a different physical disk. Refuse overlapping or ambiguous physical-disk mappings; no bypass. Recheck before write batches.
 7. Use only synthetic data and controlled test images. Prefer generating images during tests; do not commit real disk images or recovered files.
@@ -68,13 +68,15 @@ File repair and BitLocker are outside the initial MVP (ADR-0010). *Proposed, not
 
 ## 5. Agent collaboration and PR procedure
 
-- Claude A: recovery engine and Rust implementation by assigned scope. Claude B: governance, CI, architecture, cross-review and authorized merges by assigned scope. Task-specific file ownership overrides these default role descriptions.
-- Both agents read the current repository rules and relevant ADRs, fetch current `develop`, verify the expected base and work only on assigned files. If task context is missing, report the blocker rather than guess.
+- Team: three human developers and Claude A, B and, temporarily, C. Default roles (ADR-0015): Claude A owns the recovery engine, platform layer and Cargo workspace; Claude B owns governance, CI, architecture documents and authorized merges; Claude C owns the applications (CLI, engine service, GUI) and the cross-component tests. Task-specific file ownership overrides these defaults.
+- All agents read the current repository rules and relevant ADRs, fetch current `develop`, verify the expected base and work only on assigned files. If task context is missing, report the blocker rather than guess.
 - `main` is stable; `develop` is integration. Each task gets a scoped branch and PR targeting `develop` unless explicitly instructed otherwise.
-- Neither agent self-approves its PR. Cross-review by the other agent; Claude B coordinates primary review, ChatGPT coordinates secondary review using sanitized reports/diffs. Human developers authorize merges explicitly and record approval/review in PR comments.
+- No agent self-approves its PR or edits another agent's branch. Review matrix (ADR-0015): A's PRs are reviewed by B, B's by A, C's by B; critical changes need two independent reviewers. When Claude C leaves, or agents are authors or unavailable, human developers take the missing places; its files and open work are handed over first. ChatGPT coordinates and can review directly on GitHub; its review is additional and never a human approval.
+- Open Critical or High findings always block a merge; nobody can waive them, and immutable rules have no exceptions. CI must pass on the combination with the current target branch.
+- Only human developers approve, personally on GitHub and for the exact SHA; agents never approve for them. Immutable rules, ADRs and `LICENSE` need approval from every human developer before merge.
 - Claude B alone carries out authorized merges in this workflow. Authorization is limited to named PRs and reviewed SHAs; changed commits require renewed review.
 - Validate combined changes before merging interdependent PRs, then rerun checks against updated `develop`. Never merge failed/unrun required checks as if they passed. If an exceptional bootstrap sequence is needed, obtain explicit authorization and document it.
-- GitHub branch protection has been reported unavailable on the current private Free repository. Apply these rules manually; recheck capability when needed.
+- Branch protection is not enabled yet; status and plan are in `docs/architecture/github-security-plan.md`. Until then, apply these rules manually. Agents do not change repository settings without explicit authorization, never bypass protections, and use least-privilege, non-admin access where possible.
 - Reports and human-facing conversations: Turkish. Source code, code comments, technical docs, commits and PR descriptions: English.
 
 ### Compact task format
@@ -97,4 +99,4 @@ Task ID; status; branch/PR/base and head SHA; changed files; implementation summ
 
 `CLAUDE.md` and human-approved ADRs are the authoritative repository rules. This file is a compact index/reference, not a competing policy. If it conflicts with an authoritative decision or a newer explicit human instruction, stop and report the discrepancy instead of silently choosing. Do not change immutable rules or approve new architecture decisions through this summary alone.
 
-Keep live task status, PR SHAs, test counts and transient findings in PR reports or a separate status document; do not duplicate them here. Update this file only when durable decisions change, in an authorized documentation task, with review. For HR-0003, follow the active task instructions and open PRs rather than assuming this reference grants any merge permission.
+Keep live task status, PR SHAs, test counts and transient findings in PR reports or a separate status document; do not duplicate them here. Update this file only when durable decisions change, in an authorized documentation task, with review. Follow the active task instructions; this reference never grants merge permission.

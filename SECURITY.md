@@ -5,16 +5,22 @@ personal information. Security and privacy are core requirements.
 
 ## Repository rules
 
-- The repository is **Private** during development.
-- It may be made public only after a security audit and explicit approval
-  from both human developers.
+- The repository is **Public** by decision of the developers
+  ([ADR-0014](docs/adr/0014-public-repository.md)). Everything pushed or posted
+  is public at once and must be treated as impossible to take back, even if it
+  is deleted later.
+- **No security audit has been done.** The audit of the repository history, pull
+  request texts, CI logs and access is required now. Code for physical disk
+  access and output writing is audited before it enters `develop`, and the whole
+  product before the first official release, which also needs approval from all
+  human developers.
 - Never commit tokens, API keys, passwords, certificates or private keys.
 - Never commit personal file paths, usernames, machine names or email
   addresses in code, tests, logs or documentation.
 - Never commit real disk images, memory dumps or recovered user files.
 - If a secret is committed by mistake, treat it as compromised: revoke and
   rotate it immediately. Removing it from history needs developer approval
-  (immutable rule 12).
+  (immutable rule 12) and does not undo the exposure.
 
 ## Data handling rules for the software
 
@@ -50,6 +56,9 @@ See the [architecture decision records](docs/adr/README.md) for details.
 - The personal data scan fails closed on errors. It is a heuristic: it cannot
   guarantee that all personal data is found, so human review remains
   required.
+- GitHub secret scanning and push protection are enabled. Push protection
+  is never bypassed. If it reports a false positive, the content is changed or
+  the work stops until the developers have looked at it.
 - Rust dependencies are checked with `cargo-deny` for security advisories,
   licenses and sources.
 - CI workflows run with read-only permissions, pin third-party actions to a
@@ -58,6 +67,12 @@ See the [architecture decision records](docs/adr/README.md) for details.
 
 ## Reporting a vulnerability
 
-Do not open a public issue for security problems. Report them privately to the
-repository maintainers through GitHub's private vulnerability reporting or by
-contacting a maintainer directly.
+Do not publish details of a security problem in an issue, pull request or
+comment.
+
+Use GitHub's private vulnerability reporting: **Security > Report a
+vulnerability** in this repository. Only the maintainers can see the report. If
+that does not work, open an issue that only says you want to report a security
+problem, without any details, and a maintainer will arrange a private channel.
+
+There is no release yet, so no version is supported with security updates.
