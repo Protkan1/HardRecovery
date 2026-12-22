@@ -1,7 +1,7 @@
 # GitHub Security Plan
 
-- **Status:** Steps 1 and 2 were applied by the developers; step 3 was reported
-  as done by a developer. **All other steps have not been applied.**
+- **Status:** Steps 1 and 2 were applied by the developers; step 3 was done by a
+  developer. **All other steps have not been applied.**
 - **Date:** 2026-12-22
 - **Task:** HR-TEAM-EXPANSION
 
@@ -23,7 +23,7 @@ documentation first. No agent has changed a setting.
 | Default workflow token | Read-only (good) |
 | Allowed actions | All; SHA pinning not enforced by GitHub |
 | Workflow approval for fork pull requests | First-time contributors only |
-| Vercel GitHub App | Removal reported by a developer; see step 3 |
+| Vercel GitHub App | Access removed by a developer; no new check suites |
 | Agent access | Claude B works through an account with administrator rights |
 
 ## Order
@@ -32,7 +32,7 @@ documentation first. No agent has changed a setting.
 |------|--------|----------|------------|
 | 1 | Secret scanning and push protection | Done | - |
 | 2 | Private vulnerability reporting | Done | - |
-| 3 | Remove Vercel access | Reported done | Check on the next push |
+| 3 | Remove Vercel access | Done | - |
 | 4 | Branch ruleset for `main` and `develop` | Next | Pull request #7 merged |
 | 5 | Restrict GitHub Actions | Next | - |
 | 6 | Dependabot alerts | Next | - |
@@ -81,7 +81,9 @@ an avoidable risk.
   repository from the app, or uninstalls the app if no other project uses it.
 - **If Vercel is needed later** (for example for a website): use a separate
   repository, and record the decision in an ADR.
-- **Verify:** new commits no longer get a `vercel` check suite.
+- **Verified on 2026-12-22:** commit `841e9e1c`, pushed after the removal, got
+  no `vercel` check suite, unlike every earlier commit checked. The app list in
+  the account settings was not visible to the agent.
 - **Risk:** other projects of the account that use Vercel lose deployments if
   the app is uninstalled. Removing only this repository avoids that.
 
