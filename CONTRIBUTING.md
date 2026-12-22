@@ -87,12 +87,6 @@ Every pull request to `develop` or `main` runs:
 
 - If the Rust workspace (`Cargo.toml` and `Cargo.lock`) does not exist, the
   Rust jobs fail with a clear message instead of passing.
-- **Temporary HR-0003 bootstrap exception:** for a pull request from
-  `feature/hr-0003-b-governance-ci` into `develop`, while neither branch has a
-  `Cargo.toml`, the Rust jobs are skipped and reported as *not applicable*
-  (never as passed). Every other pull request, every push, the integration
-  branch and the combined validation run all Rust checks. The exception is
-  removed once HR-0003 is merged (open review item P-07).
 - The privacy scan fails closed: if git or the scan itself fails, the job
   fails. It is a heuristic and does not replace human review.
 - Third-party actions are pinned to a full commit SHA. Downloaded tools
