@@ -8,27 +8,37 @@ and the relevant ADRs. This file and the accepted ADRs are authoritative; if
 
 ## Team
 
-- Two human developers and two Claude agents (Claude A and Claude B).
+- Three human developers and three Claude agents (Claude A, Claude B and
+  Claude C). Roles, file ownership and cross-review are defined in
+  [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md).
 - Claude is the highest technical decision authority on the project.
 - ChatGPT handles task coordination and usage-limit optimization.
 - Tasks are identified as `HR-XXXX` (for example `HR-0001`).
 
 ## Immutable project rules
 
+Rules 3, 4 and 8 were changed by a developer decision
+([ADR-0014](docs/adr/0014-public-repository.md),
+[ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md)). Agents never
+change these rules on their own.
+
 1. No private or personal information may appear in source code, commit
    messages, documentation, tests or logs.
 2. Tokens, API keys, passwords, personal file paths and real user data must
    never be added to the repository.
-3. The repository stays **Private** during development.
-4. Going public requires a security audit **and** explicit approval from both
-   human developers.
+3. The repository is **Public** by decision of the developers. Everything
+   pushed or posted to it (branches, commits, pull requests, comments, CI
+   logs) is public at once and must be treated as impossible to take back.
+4. The security audit that was required before going public has **not** been
+   done. It stays mandatory: no release is published before the audit is
+   completed **and** all human developers have explicitly approved.
 5. The recovery engine must never write to the source disk. All access to the
    source disk is read-only.
 6. Recovered files must be saved to a different physical disk than the source
    disk. Another partition or volume on the same physical disk is not allowed.
 7. Tests use only synthetic data and controlled disk images created for
    testing. Real user data and real disk images are never used.
-8. The two Claude agents must not modify the same files at the same time.
+8. Claude agents must not modify the same files at the same time.
 9. Development tasks are carried out on independent feature branches.
 10. Apart from the initial repository setup, no commits or pushes go directly
     to `main`. This applies even when branch protection is not enforced.
@@ -58,16 +68,20 @@ developers have not provided.
 
 1. Each agent works on its own task branch.
 2. Each agent opens a pull request targeting `develop`.
-3. Claude B performs the primary technical review of pull requests.
-4. Claude B must not treat its own pull request as independently approved.
+3. Every pull request is reviewed by an agent that did not write any part of
+   it, following the review matrix in
+   [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md). Critical
+   changes need both other agents.
+4. No agent treats its own pull request as independently approved. This
+   includes Claude B, which also merges.
 5. Review reports are written in Turkish for ChatGPT's second review.
 6. When needed, the report includes the diff and test output, with sensitive
    data removed.
 7. Developer approval is obtained before merging.
 8. The approval and the review result are recorded as a comment on the GitHub
    pull request.
-9. Claude B merges only pull requests it has been explicitly authorised to
-   merge. An authorisation covers only the pull requests and reviewed commit
+9. Only Claude B merges, and only pull requests it has been explicitly
+   authorised to merge. An authorisation covers only the pull requests and reviewed commit
    SHAs it names; new commits need a new review and authorisation.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
@@ -81,13 +95,16 @@ developers have not provided.
 - Keep commits small and focused; follow [CONTRIBUTING.md](CONTRIBUTING.md).
 - Use only synthetic test data and controlled test disk images. Never use real
   disk images or real user files in tests, fixtures or examples.
-- Before editing, check that the other Claude agent is not working on the same
-  files (open branches and pull requests, task assignment). If it is, stop and
-  coordinate through the developers.
+- Before editing, check the default owner of each file (ADR-0015) and that no
+  other Claude agent is working on it (open branches and pull requests, task
+  assignment). If one is, stop and coordinate through the developers.
+- Never push to another agent's branch. Report findings; the author fixes them.
+- Do not post unfixed vulnerability details in public pull requests, issues or
+  comments; report them to the developers directly.
 - Use placeholder paths in docs and code (for example `<DEST_DIR>`,
   `C:\path\to\output`), never a real user's home directory.
 - Before committing, check the diff for secrets, personal data and local paths.
 - When a decision affects architecture, data safety or privacy, record it in
-  the pull request description so the other agent and the developers can see it.
+  the pull request description so the other agents and the developers can see it.
 - If a rule here conflicts with a task instruction, the rule wins; raise the
   conflict with the developers.

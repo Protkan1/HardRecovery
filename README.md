@@ -39,19 +39,22 @@ after the first release (MVP).
 | License | PolyForm Noncommercial 1.0.0 (source-available) |
 | Distribution | Free and unlimited; no ads, paid features, subscriptions or telemetry |
 | Support | Voluntary support through Buy Me a Coffee (account not created yet). GitHub Sponsors is not used. |
-| Visibility | Private until the final release stage |
+| Visibility | Public repository during development; no release yet |
 
 Details and reasons are in the [Architecture Decision Records](docs/adr/README.md).
 
 ## Current status
 
-The project is in its **design and setup phase**.
+The project is in **early development**. There is no usable recovery software
+yet and no release. The security audit required before the first release has
+not been done.
 
 - [x] Repository and governance documents
 - [x] Language and architecture research
 - [x] Core architecture decisions (ADRs)
 - [x] CI pipeline definition
-- [ ] Rust workspace
+- [x] Rust workspace and read-only core foundation
+- [ ] Security audit and first release approval
 - [ ] Recovery engine prototype (MVP)
 - [ ] GUI
 
@@ -65,6 +68,8 @@ Open questions and unverified statements are tracked in
 - [CLAUDE.md](CLAUDE.md): rules for Claude agents working on this project
 - [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md): compact shared project context
 - [docs/adr](docs/adr/README.md): architecture decision records
+- [GitHub security plan](docs/architecture/github-security-plan.md): planned
+  repository protection
 - [docs/research](docs/research): research reports
 
 ## License
@@ -83,8 +88,9 @@ and is authoritative; this summary is not legal advice.
   commercial purpose, for example by a company in its business or for a paid
   recovery service.
 
-The licensor and copyright notice have not been finalised yet (see open review
-item L-01).
+The licensor and copyright notice have **not been finalised yet**. This is a
+priority open item (L-01 in the
+[open review items](docs/architecture/open-review-items.md)).
 
 ## Support
 

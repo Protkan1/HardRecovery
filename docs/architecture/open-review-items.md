@@ -24,8 +24,8 @@ on synthetic disk images before code relies on it.
 
 | ID | Item | Status |
 |----|------|--------|
-| L-01 | **Licensor and copyright holder(s)** are not stated, and no `Required Notice:` line exists. The developers must decide who the licensor is. Nothing has been invented. | Open, blocks release |
-| L-02 | **Contributions:** how contributions from several people are licensed to the licensor (for example a contributor license agreement or assignment). | Open, legal review |
+| L-01 | **PRIORITY. Licensor and copyright holder(s)** are not stated, and no `Required Notice:` line exists. The source is already public under a license without a named licensor, so nobody can be asked for a commercial license and the notice cannot be passed on. All three developers must decide who the licensor is. Nothing has been invented. | **Open, top priority**; blocks release |
+| L-02 | **Contributions:** how contributions from several people are licensed to the licensor (for example a contributor license agreement or assignment). Now covers three developers and possible outside contributors. | Open, decide together with L-01; outside pull requests are not merged until then |
 | L-03 | **exFAT patents:** Microsoft publishes the exFAT specification but runs a patent licensing program. Assess whether a noncommercial, free distribution needs a license. | Open, legal review before release |
 | L-04 | **Transitive dependency licenses** were not audited in the research. `cargo-deny` in CI covers this once the Rust workspace exists. | Open until CI passes on the workspace |
 | L-05 | **Proposed crates** from the research (`ntfs`, `mft`, `gpt`, `mbrman`, `fatfs`, `exfat`) need evaluation for maintenance status, damage tolerance and write support before use. | Open |
@@ -34,11 +34,23 @@ on synthetic disk images before code relies on it.
 | L-08 | This project documentation is not legal advice. A legal review is recommended before the first public release. | Open |
 | L-09 | **Revenue sharing** between the developers (for example voluntary support income) and related legal obligations are unresolved. | Open, developer decision |
 
+## Public repository
+
+See [ADR-0014](../adr/0014-public-repository.md) and the
+[GitHub security plan](github-security-plan.md).
+
+| ID | Item | Status |
+|----|------|--------|
+| S-01 | The **security and privacy audit** that was required before going public was not done. Scope: security plan, step 7. | Open, blocks release |
+| S-02 | The decision to go public was given as a joint developer decision in the task instructions. **Individual approvals** of the three developers are not recorded in the repository. | Open, each developer records approval in a pull request comment |
+| S-03 | Branch protection, secret scanning, push protection, private vulnerability reporting and Dependabot alerts are **not enabled**. | Open, needs authorisation to apply the plan |
+| S-04 | The **Vercel** GitHub App has broad write access to the repository, but the project does not use it. | Open, account owner decision |
+
 ## Process
 
 | ID | Item | Status |
 |----|------|--------|
-| P-01 | Branch protection is not available on the current GitHub plan; review and merge rules are enforced by process only. | Accepted risk |
+| P-01 | Branch protection is available now that the repository is public, but not enabled; review and merge rules are enforced by process only. | Open, see S-03 |
 | P-02 | The research documents use older result state names; ADR-0009 is authoritative. | Informational |
 | P-03 | The privacy scan is a heuristic. It cannot find every kind of personal data (for example names, addresses or data in binary files); human review remains required. | Accepted risk |
 | P-04 | Pinned checksums for gitleaks and cargo-deny were taken from the same GitHub release as the binaries. They detect corruption and later replacement, not a compromised release. | Accepted risk |

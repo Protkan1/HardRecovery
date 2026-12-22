@@ -1,6 +1,7 @@
 # ADR-0012: License and distribution model
 
-- **Status:** Accepted
+- **Status:** Accepted; the repository visibility point is superseded by
+  [ADR-0014](0014-public-repository.md)
 - **Date:** 2026-12-14
 - **Task:** HR-0003-B
 

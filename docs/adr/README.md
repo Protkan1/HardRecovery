@@ -20,6 +20,8 @@ Where an ADR conflicts with a document in `docs/research/`, the ADR wins.
 | [0011](0011-privacy-and-offline-operation.md) | Privacy and offline operation |
 | [0012](0012-license-and-distribution.md) | License and distribution model |
 | [0013](0013-third-party-dependency-licenses.md) | Third-party dependency license policy |
+| [0014](0014-public-repository.md) | Public repository during development |
+| [0015](0015-three-agent-ownership-and-review.md) | Three-agent file ownership and cross-review |
 
 Open review items are tracked in
 [`docs/architecture/open-review-items.md`](../architecture/open-review-items.md).

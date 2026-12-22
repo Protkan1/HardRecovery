@@ -5,16 +5,20 @@ personal information. Security and privacy are core requirements.
 
 ## Repository rules
 
-- The repository is **Private** during development.
-- It may be made public only after a security audit and explicit approval
-  from both human developers.
+- The repository is **Public** by decision of the developers
+  ([ADR-0014](docs/adr/0014-public-repository.md)). Everything pushed or posted
+  is public at once and must be treated as impossible to take back, even if it
+  is deleted later.
+- The security audit required by the project rules has **not** been done. No
+  release is published before it is completed and all human developers have
+  explicitly approved.
 - Never commit tokens, API keys, passwords, certificates or private keys.
 - Never commit personal file paths, usernames, machine names or email
   addresses in code, tests, logs or documentation.
 - Never commit real disk images, memory dumps or recovered user files.
 - If a secret is committed by mistake, treat it as compromised: revoke and
   rotate it immediately. Removing it from history needs developer approval
-  (immutable rule 12).
+  (immutable rule 12) and does not undo the exposure.
 
 ## Data handling rules for the software
 
@@ -58,6 +62,13 @@ See the [architecture decision records](docs/adr/README.md) for details.
 
 ## Reporting a vulnerability
 
-Do not open a public issue for security problems. Report them privately to the
-repository maintainers through GitHub's private vulnerability reporting or by
-contacting a maintainer directly.
+Do not publish details of a security problem in an issue, pull request or
+comment.
+
+GitHub's private vulnerability reporting is **not enabled yet** (see the
+[GitHub security plan](docs/architecture/github-security-plan.md)). Until it
+is, open an issue that only says you want to report a security problem, without
+any details, and a maintainer will arrange a private channel. Once it is
+enabled, use **Security > Report a vulnerability** in this repository.
+
+There is no release yet, so no version is supported with security updates.

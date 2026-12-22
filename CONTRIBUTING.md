@@ -1,5 +1,13 @@
 # Contributing to HardRecovery
 
+The repository is public: branches, commits, pull requests, comments and CI
+logs can be read by anyone and must be treated as impossible to take back.
+
+**Contributions from outside the team:** the terms under which contributions
+are licensed are not decided yet (open review items L-01 and L-02). Until they
+are, pull requests from outside the team are not merged. Report security
+problems as described in [SECURITY.md](SECURITY.md), not in a public issue.
+
 ## Branches
 
 | Branch      | Purpose                                              |
@@ -24,7 +32,9 @@ Rules:
 - Never delete `main` or `develop`.
 - Destructive GitHub operations (force push, branch or repository deletion,
   history rewrites, visibility changes) need approval from the human developers.
-- The two Claude agents must not modify the same files at the same time.
+- Claude agents must not modify the same files at the same time. Default file
+  ownership is defined in
+  [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md).
 
 ## Commits
 
@@ -60,21 +70,33 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
 
 1. Each agent works on its own task branch.
 2. Each agent opens a pull request targeting `develop`.
-3. Claude B performs the primary technical review of pull requests.
-4. Claude B must not treat its own pull request as independently approved.
+3. Every pull request is reviewed by an agent that did not write any part of
+   it:
+
+   | Author | Primary reviewer | Second reviewer (critical changes) |
+   |--------|------------------|------------------------------------|
+   | Claude A | Claude B | Claude C |
+   | Claude B | Claude A | Claude C |
+   | Claude C | Claude B | Claude A |
+
+   Critical changes are defined in
+   [ADR-0015](docs/adr/0015-three-agent-ownership-and-review.md).
+4. No agent treats its own pull request as independently approved, and
+   reviewers do not push to the author's branch.
 5. Review reports are written in Turkish for ChatGPT's second review.
 6. When needed, the report includes the diff and test output, with sensitive
    data removed.
 7. Developer approval is obtained before merging.
 8. The approval and the review result are recorded as a comment on the GitHub
    pull request.
-9. Claude B merges only pull requests it has been explicitly authorised to
+9. Only Claude B merges, and only pull requests it has been explicitly authorised to
    merge, at the reviewed commit SHAs; new commits need a new review.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
 
-Branch protection is not available on the current GitHub plan, so these rules
-are enforced by process, not by GitHub.
+Branch protection is not enabled yet, so these rules are enforced by process.
+The planned settings are in the
+[GitHub security plan](docs/architecture/github-security-plan.md).
 
 ## Continuous integration
 
