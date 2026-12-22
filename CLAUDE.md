@@ -51,8 +51,8 @@ change these rules on their own.
 ## Accepted project decisions
 
 Accepted decisions are recorded as ADRs in [docs/adr](docs/adr/README.md).
-Agents must follow them; changing one needs a new ADR approved by the
-developers. A compact summary of the product, decisions, technical invariants
+Agents must follow them; changing one needs a new ADR approved by every human
+developer before it is merged. A compact summary of the product, decisions, technical invariants
 and the recovery outcome contract is in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md);
 it is not repeated here. Never add a support link or account details that the
 developers have not provided.
@@ -77,12 +77,17 @@ developers have not provided.
 5. Review reports are written in Turkish for ChatGPT's second review.
 6. When needed, the report includes the diff and test output, with sensitive
    data removed.
-7. Developer approval is obtained before merging.
-8. The approval and the review result are recorded as a comment on the GitHub
-   pull request.
+7. Human approval is obtained before merging, for the exact commit SHA.
+   Changes to the immutable rules, any ADR or `LICENSE` need approval from
+   **every** human developer.
+8. Only human developers approve, and they do it personally on GitHub
+   (*Approve*, or a comment if it is their own account's pull request). Agents
+   never approve on behalf of a human and never present a missing approval as
+   given. Review results are recorded as a comment on the pull request.
 9. Only Claude B merges, and only pull requests it has been explicitly
-   authorised to merge. An authorisation covers only the pull requests and reviewed commit
-   SHAs it names; new commits need a new review and authorisation.
+   authorised to merge. An authorisation covers only the pull requests and
+   reviewed commit SHAs it names and does not replace the approvals in point 7;
+   new commits need a new review, approval and authorisation.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
 
@@ -98,6 +103,9 @@ developers have not provided.
 - Before editing, check the default owner of each file (ADR-0015) and that no
   other Claude agent is working on it (open branches and pull requests, task
   assignment). If one is, stop and coordinate through the developers.
+- Never bypass, weaken or edit rulesets, branch protection, required checks or
+  push protection, also not with administrator rights. Use the least
+  privileged access available (ADR-0015).
 - Never push to another agent's branch. Report findings; the author fixes them.
 - Do not post unfixed vulnerability details in public pull requests, issues or
   comments; report them to the developers directly.

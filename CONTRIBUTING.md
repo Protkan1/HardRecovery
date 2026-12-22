@@ -58,6 +58,9 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
 
 - Feature and fix branches open pull requests into `develop`.
 - Releases are merged from `develop` into `main` through a pull request.
+- `main` may also be synchronised with `develop` without a release, through a
+  separate pull request approved by the developers
+  ([plan](docs/architecture/main-sync-plan.md)).
 - Every pull request into `main` needs at least one approving review.
 - The description must state what changed, why, how it was tested, and the
   related task id.
@@ -86,13 +89,19 @@ Types: `feat`, `fix`, `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `perf`
 5. Review reports are written in Turkish for ChatGPT's second review.
 6. When needed, the report includes the diff and test output, with sensitive
    data removed.
-7. Developer approval is obtained before merging.
-8. The approval and the review result are recorded as a comment on the GitHub
-   pull request.
-9. Only Claude B merges, and only pull requests it has been explicitly authorised to
-   merge, at the reviewed commit SHAs; new commits need a new review.
+7. Human approval is obtained before merging, for the exact commit SHA: at
+   least one human developer who is not the author, and **every** human
+   developer for the immutable rules, any ADR or `LICENSE`.
+8. Only human developers approve, personally on GitHub. Agents never approve on
+   behalf of a human. Review results are recorded as a comment on the pull
+   request.
+9. Only Claude B merges, and only pull requests it has been explicitly
+   authorised to merge, at the reviewed commit SHAs; new commits need a new
+   review and approval.
 10. After a merge, the `develop` branch and the CI results are verified.
 11. Failed, skipped or unverifiable checks are never reported as passed.
+12. Agents never bypass or change rulesets, branch protection, required checks
+    or push protection.
 
 Branch protection is not enabled yet, so these rules are enforced by process.
 The planned settings are in the

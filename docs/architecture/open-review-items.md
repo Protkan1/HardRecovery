@@ -43,8 +43,10 @@ See [ADR-0014](../adr/0014-public-repository.md) and the
 |----|------|--------|
 | S-01 | The **security and privacy audit** that was required before going public was not done. Scope: security plan, step 7. | Open, blocks release |
 | S-02 | The decision to go public was given as a joint developer decision in the task instructions. **Individual approvals** of the three developers are not recorded in the repository. | Open, each developer records approval in a pull request comment |
-| S-03 | Branch protection, secret scanning, push protection, private vulnerability reporting and Dependabot alerts are **not enabled**. | Open, needs authorisation to apply the plan |
-| S-04 | The **Vercel** GitHub App has broad write access to the repository, but the project does not use it. | Open, account owner decision |
+| S-03 | Branch protection, the GitHub Actions restrictions and Dependabot alerts are **not enabled**. Secret scanning, push protection and private vulnerability reporting were enabled by the developers on 2026-12-22. | Partly done; the rest needs authorisation |
+| S-04 | The **Vercel** GitHub App had broad write access to the repository without being used. A developer reported that its access was removed on 2026-12-22. | Removal reported; to be checked on the next push |
+| S-05 | **Agent access:** Claude B works through an account with administrator rights. ADR-0015 asks for access without them where possible. | Open, developer decision; plan step 8 |
+| S-06 | `main` still shows outdated information (private repository, two agents, no license). | Open, see the [main synchronisation plan](main-sync-plan.md) |
 
 ## Process
 

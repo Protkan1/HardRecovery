@@ -1,6 +1,7 @@
 # ADR-0014: Public repository during development
 
-- **Status:** Accepted; supersedes the repository visibility point of ADR-0012
+- **Status:** Accepted once every human developer has approved the pull request
+  that adds it; not valid before. Supersedes the repository visibility point of ADR-0012
 - **Date:** 2026-12-22
 - **Task:** HR-TEAM-EXPANSION
 
@@ -27,8 +28,8 @@ What was and was not done before the change:
 - Immutable rules 3 and 4 are changed accordingly. The audit is not waived: it
   stays open as S-01 and must be completed before the first release, together
   with explicit approval from all human developers.
-- Each developer records their approval of this decision in a pull request
-  comment (S-02).
+- Each developer personally records their approval of this decision on the pull
+  request (S-02). This is required before this ADR is merged (ADR-0015).
 - All other immutable rules stay unchanged, in particular privacy, read-only
   access to the source disk, and output on a different physical disk.
 - Changing the visibility again needs approval from the human developers
@@ -46,6 +47,6 @@ What was and was not done before the change:
   item.
 - Pull requests from outside the team are possible. They are not merged until
   contribution terms are decided (L-02).
-- Branch protection and GitHub's security features become available. They are
-  applied under the [GitHub security plan](../architecture/github-security-plan.md)
+- Branch protection and GitHub's security features become available. Remaining
+  steps are applied under the [GitHub security plan](../architecture/github-security-plan.md)
   after separate authorisation.

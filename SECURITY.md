@@ -54,6 +54,8 @@ See the [architecture decision records](docs/adr/README.md) for details.
 - The personal data scan fails closed on errors. It is a heuristic: it cannot
   guarantee that all personal data is found, so human review remains
   required.
+- GitHub secret scanning and push protection are enabled. Nobody bypasses push
+  protection without developer approval, and agents never do.
 - Rust dependencies are checked with `cargo-deny` for security advisories,
   licenses and sources.
 - CI workflows run with read-only permissions, pin third-party actions to a
@@ -65,10 +67,9 @@ See the [architecture decision records](docs/adr/README.md) for details.
 Do not publish details of a security problem in an issue, pull request or
 comment.
 
-GitHub's private vulnerability reporting is **not enabled yet** (see the
-[GitHub security plan](docs/architecture/github-security-plan.md)). Until it
-is, open an issue that only says you want to report a security problem, without
-any details, and a maintainer will arrange a private channel. Once it is
-enabled, use **Security > Report a vulnerability** in this repository.
+Use GitHub's private vulnerability reporting: **Security > Report a
+vulnerability** in this repository. Only the maintainers can see the report. If
+that does not work, open an issue that only says you want to report a security
+problem, without any details, and a maintainer will arrange a private channel.
 
 There is no release yet, so no version is supported with security updates.
